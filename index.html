@@ -1,0 +1,2643 @@
+<title>Iron Clinic Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Exo+2:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: phone = sticky header + one view at a time + bottom tab bar (thumb reach).
+   Desktop (>= 900px) = header + left rail + view. The rail is a 56px icon strip by default and expands
+   to the full 212px menu on a toggle; content sizes from main's own width (container queries), so the
+   width the rail frees goes to wider cards and extra columns.
+   Brand: Iron Clinic navy, cyan (system, tappable), magenta (anything that is yours to do). */
+:root {
+  --bg: #edf1f7;
+  --surface: #ffffff;
+  --surface-2: #e3e9f2;
+  --ink: #0a0f1e;
+  --ink-2: #39445a;
+  --ink-3: #5f6a80;
+  --line: #d2dae6;
+  --accent: #06769f;
+  --accent-strong: #045a7a;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(6, 118, 159, 0.10);
+  --you: #8f00c9;
+  --you-ink: #ffffff;
+  --you-soft: rgba(143, 0, 201, 0.08);
+  --you-line: rgba(143, 0, 201, 0.35);
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --warn: #fab219;
+  --bad: #d03b3b;
+  --bad-ink: #b02a2a;
+  --idle: #9aa3b2;
+  --shadow: 0 1px 2px rgba(10, 15, 30, 0.06), 0 4px 16px rgba(10, 15, 30, 0.06);
+  --scrim: rgba(10, 15, 30, 0.45);
+  /* popups (tooltip, toast, sheet): light keeps the black box; dark stays dark with a purple edge */
+  --pop-bg: #0a0f1e;
+  --pop-ink: #edf1f7;
+  --pop-head: #ffffff;
+  --pop-line: transparent;
+  --pop-link: #5fd8ff;
+  --sheet-bg: #ffffff;
+  --sheet-line: #d2dae6;
+  --font-display: "Rajdhani", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Exo 2", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 12px;
+  --tabbar-h: 62px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #04060f;
+    --surface: #0b1122;
+    --surface-2: #131c33;
+    --ink: #e6f0ff;
+    --ink-2: #b0c2da;
+    --ink-3: #8193ad;
+    --line: #1f2b46;
+    --accent: #00d2ff;
+    --accent-strong: #6fe5ff;
+    --accent-ink: #04060f;
+    --accent-soft: rgba(0, 210, 255, 0.12);
+    --you: #e27bff;
+    --you-ink: #12001a;
+    --you-soft: rgba(212, 0, 255, 0.12);
+    --you-line: rgba(226, 123, 255, 0.45);
+    --good-ink: #3ccf3c;
+    --bad-ink: #ff7a7a;
+    --idle: #5d6b84;
+    --shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 6px 24px rgba(0, 0, 0, 0.45);
+    --scrim: rgba(0, 0, 0, 0.6);
+    --pop-bg: #160d2a;
+    --pop-ink: #dfe6f5;
+    --pop-head: #f0c8ff;
+    --pop-line: rgba(226, 123, 255, 0.55);
+    --pop-link: #00d2ff;
+    --sheet-bg: #100b20;
+    --sheet-line: rgba(226, 123, 255, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #04060f;
+  --surface: #0b1122;
+  --surface-2: #131c33;
+  --ink: #e6f0ff;
+  --ink-2: #b0c2da;
+  --ink-3: #8193ad;
+  --line: #1f2b46;
+  --accent: #00d2ff;
+  --accent-strong: #6fe5ff;
+  --accent-ink: #04060f;
+  --accent-soft: rgba(0, 210, 255, 0.12);
+  --you: #e27bff;
+  --you-ink: #12001a;
+  --you-soft: rgba(212, 0, 255, 0.12);
+  --you-line: rgba(226, 123, 255, 0.45);
+  --good-ink: #3ccf3c;
+  --bad-ink: #ff7a7a;
+  --idle: #5d6b84;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.02), 0 6px 24px rgba(0, 0, 0, 0.45);
+  --scrim: rgba(0, 0, 0, 0.6);
+    --pop-bg: #160d2a;
+    --pop-ink: #dfe6f5;
+    --pop-head: #f0c8ff;
+    --pop-line: rgba(226, 123, 255, 0.55);
+    --pop-link: #00d2ff;
+    --sheet-bg: #100b20;
+    --sheet-line: rgba(226, 123, 255, 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: var(--surface);
+}
+button { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: 0.01em; }
+.mono { font-family: var(--font-mono); font-size: 0.82em; font-variant-numeric: tabular-nums; }
+.eyebrow {
+  font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--ink-3);
+}
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.brand { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.wordmark {
+  font-family: var(--font-display); font-weight: 700; font-size: 21px; letter-spacing: 0.06em;
+  text-transform: uppercase; line-height: 1;
+}
+.wordmark span {
+  background: linear-gradient(90deg, var(--accent), var(--you));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.asof { font-size: 12px; color: var(--ink-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill-sample {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
+  border: 1px dashed var(--ink-3); color: var(--ink-3); border-radius: 99px; padding: 1px 7px; margin-right: 6px;
+}
+.icon-btn {
+  appearance: none; border: 1px solid var(--line); background: var(--surface-2);
+  border-radius: 10px; height: 40px; min-width: 40px; padding: 0 10px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+  font-size: 13px; color: var(--ink-2);
+}
+.icon-btn svg { width: 18px; height: 18px; }
+a.icon-btn { text-decoration: none; box-sizing: border-box; }
+
+/* ---------- shell ---------- */
+.shell { display: block; }
+.rail { display: none; }
+main {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom, 0px));
+  max-width: 1180px; margin: 0 auto;
+}
+.view { display: flex; flex-direction: column; gap: 22px; }
+.view-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.view-head h1 { font-size: 28px; }
+.view-head p { margin: 0; color: var(--ink-2); font-size: 14px; }
+section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.section-head h2 { font-size: 20px; }
+.section-head .more { font-size: 13px; color: var(--ink-3); }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 14px; min-width: 0;
+}
+.muted { color: var(--ink-3); }
+.small { font-size: 13px; }
+
+/* tab bar (phone) */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-left: max(6px, env(safe-area-inset-left, 0px));
+  padding-right: max(6px, env(safe-area-inset-right, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: grid; grid-template-columns: repeat(6, 1fr);
+}
+@media (max-width: 440px) { .tab { font-size: 12px; letter-spacing: 0; } .tab svg { width: 20px; height: 20px; } }
+.tab {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  height: var(--tabbar-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--ink-3); font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: 0.03em;
+  position: relative;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-current="page"] { color: var(--accent); }
+.tab[aria-current="page"]::after {
+  content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent);
+}
+.count {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--you); color: var(--you-ink);
+}
+.tab .count { position: absolute; top: 7px; left: calc(50% + 6px); }
+.count[data-zero="true"] { display: none; }
+
+@media (min-width: 900px) {
+  .tabbar { display: none; }
+  .shell { display: grid; grid-template-columns: 212px minmax(0, 1fr); }
+  .shell.rail-mini { grid-template-columns: 56px minmax(0, 1fr); }
+  .rail {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    position: sticky; top: calc(61px + env(safe-area-inset-top, 0px)); align-self: start;
+    height: calc(100vh - 61px); padding: 18px 10px 18px max(12px, env(safe-area-inset-left, 0px));
+    border-right: 1px solid var(--line);
+  }
+  .rail .tab {
+    flex-direction: row; justify-content: flex-start; height: 44px; padding: 0 12px; gap: 12px; border-radius: 10px;
+    font-size: 16px; color: var(--ink-2);
+  }
+  .rail .tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent); }
+  .rail .tab[aria-current="page"]::after { display: none; }
+  .rail .tab .count { position: static; margin-left: auto; }
+  .rail-foot { margin-top: auto; font-size: 12px; color: var(--ink-3); padding: 0 12px; }
+  .rail-toggle {
+    appearance: none; cursor: pointer; display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 12px;
+    border: 0; border-radius: 10px; background: none; color: var(--ink-3); font-size: 13px; margin-bottom: 6px;
+  }
+  .rail-toggle:hover { color: var(--accent); background: var(--accent-soft); }
+  .rail-toggle svg { width: 20px; height: 20px; flex: none; }
+  /* collapsed: icons only, label in a hover tooltip */
+  .rail.mini { padding: 18px 8px 18px max(8px, env(safe-area-inset-left, 0px)); align-items: center; }
+  .rail.mini .tab, .rail.mini .rail-toggle { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .rail.mini .tab-label, .rail.mini .rail-toggle span, .rail.mini .rail-foot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rail.mini .tab .count { position: absolute; top: 1px; right: -3px; min-width: 16px; height: 16px; font-size: 10px; padding: 0 4px; margin: 0; }
+  main { container-type: inline-size; width: 100%; min-width: 0; }
+  main { max-width: 1320px; padding-block: 24px 48px; padding-left: 28px; padding-right: max(28px, env(safe-area-inset-right, 0px)); }
+  .view-head h1 { font-size: 34px; }
+}
+
+/* ---------- Now view ---------- */
+.now-grid { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+@container (min-width: 960px) { .now-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; } }
+
+.hero-line {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+}
+.hero-num {
+  font-family: var(--font-display); font-weight: 700; font-size: 52px; line-height: 0.9; color: var(--you);
+}
+.hero-text { display: flex; flex-direction: column; }
+.hero-text strong { font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
+.hero-text span { color: var(--ink-2); font-size: 14px; }
+
+.ask {
+  border-color: var(--you-line);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.ask-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-3); }
+.who {
+  display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  color: var(--ink); letter-spacing: 0.02em;
+}
+.avatar {
+  width: 24px; height: 24px; border-radius: 7px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.02em;
+  background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+}
+.avatar[data-kind="ep"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.avatar[data-kind="assistant"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.avatar[data-kind="you"] { background: var(--you); color: var(--you-ink); border-color: transparent; }
+.ask h3 { font-size: 20px; }
+.ask p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+.ask .time-cost { font-family: var(--font-mono); font-size: 11px; color: var(--you); border: 1px solid var(--you-line); border-radius: 99px; padding: 1px 7px; }
+.frames { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.frame {
+  aspect-ratio: 16 / 9; max-width: 100%; border-radius: 8px; position: relative; overflow: hidden;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0) 40%),
+    linear-gradient(0deg, #1b2438 0 34%, #2b3650 34% 36%, #3a4864 36% 100%);
+  border: 1px solid var(--line);
+}
+.frame::before { /* a bench silhouette, so the frames read as footage, not empty boxes */
+  content: ""; position: absolute; left: 18%; right: 22%; bottom: 30%; height: 9%; border-radius: 3px; background: #0d121f;
+}
+.frame::after {
+  content: attr(data-t); position: absolute; right: 5px; bottom: 4px;
+  font-family: var(--font-mono); font-size: 10px; color: #e6f0ff; background: rgba(4,6,15,0.7); padding: 0 4px; border-radius: 4px;
+}
+.frame[data-v="2"]::before { left: 30%; right: 12%; bottom: 36%; transform: rotate(-8deg); }
+.frame[data-v="3"]::before { left: 8%; right: 40%; bottom: 26%; height: 12%; }
+.replies { display: flex; flex-wrap: wrap; gap: 8px; }
+.reply {
+  appearance: none; cursor: pointer; min-height: 44px; padding: 8px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; text-align: left;
+}
+.reply:hover { border-color: var(--accent); }
+.reply.rec { background: var(--you); color: var(--you-ink); border-color: transparent; }
+.reply.rec small { font-weight: 500; opacity: 0.85; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.reply.ghost { background: transparent; color: var(--ink-2); border-style: dashed; }
+.reply svg { width: 16px; height: 16px; flex: none; }
+.why { font-size: 13px; color: var(--ink-3); }
+.why summary { cursor: pointer; color: var(--ink-2); }
+.why summary:hover { color: var(--accent); }
+.free { display: flex; gap: 8px; }
+.free input {
+  flex: 1; min-width: 0; min-height: 44px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); padding: 0 12px; font: inherit;
+}
+.btn {
+  appearance: none; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid transparent;
+  background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 15px;
+}
+.btn.secondary { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+.btn.quiet { background: transparent; color: var(--ink-2); border-color: var(--line); }
+.answered {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--surface);
+}
+.answered svg { width: 18px; height: 18px; color: var(--good-ink); flex: none; }
+.answered b { color: var(--ink); }
+.linkish { appearance: none; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 6px 4px; font-weight: 600; font-size: 14px; }
+.go-card {
+  appearance: none; cursor: pointer; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  border-radius: var(--radius); border: 1px dashed var(--you-line); background: var(--you-soft); color: var(--ink);
+}
+.go-card strong { font-family: var(--font-display); font-size: 18px; display: block; line-height: 1.15; }
+.go-card span { font-size: 13px; color: var(--ink-2); }
+.go-card .chev { margin-left: auto; width: 20px; height: 20px; color: var(--ink-3); flex: none; }
+.all-clear { text-align: center; padding: 22px 14px; }
+.all-clear strong { font-family: var(--font-display); font-size: 22px; display: block; }
+
+/* review card */
+.review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.review-top h3 { font-size: 24px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 2px 9px;
+  font-size: 12px; font-weight: 600; border: 1px solid var(--line); color: var(--ink-2); background: var(--surface-2); white-space: nowrap;
+}
+.dates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.date { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.date .eyebrow { font-size: 11px; }
+.date b { display: block; font-family: var(--font-display); font-size: 17px; line-height: 1.2; }
+.stagebar { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 2px; margin-top: 14px; }
+.stagebar i { height: 10px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); }
+.stagebar i[data-s="done"] { background: var(--good); border-color: transparent; }
+.stagebar i[data-s="working"] { background: var(--accent); border-color: transparent; }
+.stagebar i[data-s="you"] { background: var(--you); border-color: transparent; }
+.stagebar i[data-s="stuck"] { background: var(--bad); border-color: transparent; }
+.stage-now { margin-top: 8px; font-size: 14px; color: var(--ink-2); }
+.stage-now b { color: var(--ink); }
+.next-you {
+  margin-top: 12px; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px;
+  background: var(--you-soft); border: 1px solid var(--you-line); font-size: 14px;
+}
+.next-you .eyebrow { color: var(--you); font-size: 11px; }
+.stages { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; }
+.stages li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  padding: 9px 0; border-top: 1px solid var(--line);
+}
+.stages li:first-child { border-top: 0; }
+.stage-name { font-weight: 600; }
+.stage-sub { font-size: 13px; color: var(--ink-3); }
+.stage-when { font-size: 12px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+.toggle-stages { margin-top: 8px; }
+
+/* status marks: shape + label, never color alone */
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--ink-2); }
+.st-icon { width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
+.st-icon svg { width: 12px; height: 12px; }
+.st[data-s="done"] .st-icon { background: var(--good); color: #fff; }
+.st[data-s="working"] .st-icon { background: var(--accent); color: var(--accent-ink); }
+.st[data-s="stuck"] .st-icon { background: var(--bad); color: #fff; }
+.st[data-s="you"] .st-icon { background: var(--you); color: var(--you-ink); }
+.st[data-s="idle"] .st-icon { border: 2px solid var(--idle); }
+.st[data-s="next"] .st-icon { border: 2px solid var(--idle); }
+.st[data-s="later"] .st-icon { border: 2px dashed var(--idle); }
+.st[data-s="done"] { color: var(--good-ink); }
+.st[data-s="stuck"] { color: var(--bad-ink); }
+.st[data-s="you"] { color: var(--you); }
+.st[data-s="working"] { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .st[data-s="working"] .st-icon { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); } 50% { box-shadow: 0 0 0 5px var(--accent-soft); } }
+}
+
+/* team-now tile */
+.teambar { display: flex; gap: 2px; height: 12px; margin-top: 10px; }
+.teambar i { border-radius: 3px; display: block; min-width: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
+.legend .st b { font-family: var(--font-mono); font-weight: 500; color: var(--ink); }
+.tile-btn { appearance: none; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; width: 100%; color: inherit; }
+.working-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.working-list li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.working-list li span:last-child { color: var(--ink-3); text-align: right; }
+.working-list li[data-s="stuck"] > span:first-child .st { color: var(--bad-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .working-list li[data-s="stuck"] .st-icon { animation: bob 1.8s ease-in-out infinite; }
+  @keyframes bob { 0%, 55%, 100% { transform: translateY(0); } 20% { transform: translateY(-4px); } 38% { transform: translateY(-1px); } }
+}
+.state-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+.state-note b { color: var(--ink-2); font-weight: 600; }
+
+/* ---------- proposals ---------- */
+.prop { display: flex; flex-direction: column; gap: 12px; }
+.prop-head { display: flex; flex-direction: column; gap: 4px; }
+.prop-head h3 { font-size: 21px; }
+.parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; }
+@media (min-width: 640px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 1000px) { .parts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.part { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+.part dt { font-family: var(--font-display); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); }
+.part dd { margin: 2px 0 0; font-size: 14px; }
+.part.cost { background: var(--you-soft); }
+.part.cost dt { color: var(--you); }
+.second {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start;
+  border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 14px;
+}
+.verdict { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+.verdict[data-v="agree"] { color: var(--good-ink); }
+.verdict[data-v="cheaper"] { color: var(--accent); }
+.verdict[data-v="disagree"] { color: var(--bad-ink); }
+.evidence { font-size: 12px; color: var(--ink-3); }
+.decide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.decide .btn { padding: 0 8px; font-size: 14px; }
+.decide .btn.approve { background: var(--you); color: var(--you-ink); }
+.change-box { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.changes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.changes li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.changes li:first-child { border-top: 0; padding-top: 0; }
+.changes .when { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); padding-top: 2px; }
+.changes b { display: block; }
+.changes .by { font-size: 13px; color: var(--ink-3); }
+.changes .effect { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+
+/* ---------- team ---------- */
+.seg { display: inline-grid; grid-auto-flow: column; background: var(--surface-2); border: 1px solid var(--line); border-radius: 11px; padding: 3px; gap: 3px; }
+.seg button { appearance: none; border: 0; background: none; cursor: pointer; min-height: 38px; padding: 0 16px; border-radius: 8px; font-weight: 600; color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.org { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.org-ep { display: flex; justify-content: center; }
+.org-ep .node { width: min(100%, 380px); }
+.org-stem { width: 2px; height: 18px; background: var(--line); margin: 0 auto; }
+.org-label { text-align: center; margin: 6px 0 8px; }
+.org-staff { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.org-depts { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .org-staff { grid-template-columns: repeat(3, minmax(0, 1fr)); } .org-depts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 1000px) { .org-depts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dept { padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.dept-name { padding: 2px 4px 4px; }
+.node {
+  appearance: none; cursor: pointer; width: 100%; text-align: left; color: inherit;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+  padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+}
+.node:hover { border-color: var(--accent); }
+.node.lead { background: var(--surface-2); }
+.node.ep { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.node-title { font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.15; min-width: 0; }
+.node .st { grid-column: 1 / -1; white-space: normal; }
+.tier { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; white-space: nowrap; }
+.workers { list-style: none; margin: 0; padding: 0 0 0 14px; display: flex; flex-direction: column; gap: 4px; position: relative; }
+.workers li { position: relative; padding-left: 12px; }
+.workers li::before { content: ""; position: absolute; left: 0; top: -4px; bottom: 50%; width: 10px; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); border-bottom-left-radius: 6px; }
+.workers li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 50%; bottom: -4px; border-left: 2px solid var(--line); }
+.team-list { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) { .team-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 1080px) { .team-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.member { display: flex; flex-direction: column; gap: 6px; }
+.member-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.member h3 { font-size: 19px; }
+.member .dept-of { font-size: 12px; color: var(--ink-3); }
+.member p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.member .nick { font-size: 12px; color: var(--ink-3); }
+.group-title { margin-top: 6px; }
+
+/* ---------- chat ---------- */
+.chat { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .chat { grid-template-columns: 300px minmax(0, 1fr); align-items: start; } }
+.threads { display: flex; flex-direction: column; gap: 6px; }
+.thread-btn {
+  appearance: none; cursor: pointer; text-align: left; width: 100%; color: inherit;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 11px 12px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+}
+.thread-btn[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.thread-btn b { font-family: var(--font-display); font-size: 17px; }
+.thread-btn .last { grid-column: 1 / -1; font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-btn .st { justify-self: end; }
+.convo { padding: 0; overflow: hidden; }
+.convo-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.convo-head h2 { font-size: 20px; }
+.convo-head .back { display: inline-flex; }
+@media (min-width: 900px) { .convo-head .back { display: none; } }
+.msgs { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.msg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; align-items: start; }
+.msg .avatar { width: 28px; height: 28px; font-size: 12px; }
+.msg-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 13px; }
+.msg-head b { font-family: var(--font-display); font-size: 15px; }
+.msg-head .to { color: var(--ink-3); }
+.msg-head time { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.bubble {
+  margin-top: 4px; padding: 9px 12px; border-radius: 4px 12px 12px 12px; background: var(--surface-2);
+  max-width: 62ch; font-size: 14px;
+}
+.msg[data-kind="report"] .bubble { background: var(--accent-soft); }
+.msg[data-kind="you"] .bubble { background: var(--you-soft); border: 1px solid var(--you-line); }
+.bubble-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.kind { font-family: var(--font-display); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); }
+.meta { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.sysline {
+  display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); text-align: center;
+}
+.sysline::before, .sysline::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.sysline span { max-width: 44ch; }
+.sysline[data-tone="you"] span { color: var(--you); font-weight: 600; }
+.chat-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.stream { padding: 0; }
+.stream .msgs { gap: 12px; }
+.daybreak {
+  font-family: var(--font-display); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--ink-3); padding: 4px 0 0; border-top: 1px solid var(--line);
+}
+.daybreak:first-child { border-top: 0; padding-top: 0; }
+.thread-tag {
+  appearance: none; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: 6px; padding: 1px 6px; line-height: 1.5;
+}
+.thread-tag:hover { border-color: var(--accent); color: var(--accent); }
+.sysline .thread-tag { margin-right: 6px; }
+
+/* ---------- glossary ---------- */
+.gl-tools { display: flex; flex-direction: column; gap: 10px; }
+.search { position: relative; }
+.search input {
+  width: 100%; min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); padding: 0 14px 0 40px; font: inherit;
+}
+.search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); }
+.filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.filters button {
+  appearance: none; cursor: pointer; white-space: nowrap; min-height: 36px; padding: 0 13px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); font-weight: 600; font-size: 14px;
+}
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: transparent; }
+.terms { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
+.term { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.term:first-child { border-top: 0; }
+.term dt { font-family: var(--font-display); font-weight: 700; font-size: 18px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.term dt .code { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.term dd { margin: 0; color: var(--ink-2); max-width: 70ch; font-size: 14px; }
+.term .grp { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.1em; font-family: var(--font-display); font-weight: 700; }
+.gloss {
+  appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: help;
+  text-decoration: underline dotted var(--ink-3); text-underline-offset: 3px;
+}
+
+/* ---------- templates (issue #411) ---------- */
+.tpl-banner { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--surface); font-size: 14px; color: var(--ink-2); }
+.tpl-banner[data-s="unplugged"] { border-color: var(--warn); background: var(--surface-2); }
+.tpl-banner b { color: var(--ink); }
+.tpl-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tpl-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.tpl-open { appearance: none; border: 0; background: none; padding: 0; text-align: left; cursor: pointer; display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.tpl-open:hover .tpl-name { color: var(--accent); }
+.tpl-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+.tpl-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.15; }
+.tpl-purpose { margin: 0; color: var(--ink-2); font-size: 14px; }
+.tpl-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip[data-s="experimental"] { border-color: var(--warn); color: var(--ink); }
+.chip[data-s="parked"] { border-style: dashed; }
+.demo { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: center; }
+.demo video { width: 100%; height: 100%; object-fit: contain; display: block; background: #2a2a2a; }
+.demo-msg { padding: 14px; text-align: center; font-size: 13px; color: var(--ink-2); max-width: 36ch; }
+.demo-msg b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; }
+.demo.big { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.tpl-detail h1 { font-size: 30px; }
+.tpl-detail ol { margin: 0; padding-left: 22px; display: grid; gap: 4px; }
+.tpl-code { display: flex; gap: 8px; align-items: stretch; }
+.tpl-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: pre; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-mono); font-size: 12.5px; }
+.tpl-props { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tpl-props td { padding: 6px 8px 6px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.tpl-props td:first-child { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.tpl-sec { display: flex; flex-direction: column; gap: 8px; }
+.tpl-sec h2 { font-size: 20px; }
+.tpl-sec > span, .tpl-sec > a { display: block; overflow-wrap: anywhere; }
+@media (max-width: 440px) { .tpl-code { flex-direction: column; } }
+.tpl-card { cursor: pointer; }
+.tpl-card .demo video { cursor: pointer; }
+.tpl-nonav { cursor: default; padding: 0 14px 12px; }
+.tpl-varrow { padding-top: 10px; padding-bottom: 0; }
+.tpl-canon { font-size: 13px; color: var(--ink-3); margin-top: -4px; overflow-wrap: anywhere; }
+.tpl-name { overflow-wrap: anywhere; }
+.tpl-var { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.tpl-var label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); min-width: 0; flex: 1 1 150px; }
+.tpl-var select, .tpl-mine input, .tpl-mine textarea {
+  width: 100%; min-height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink); padding: 8px 10px; font: inherit; font-weight: 400; font-size: 15px; box-sizing: border-box;
+}
+.tpl-mine textarea { resize: vertical; min-height: 72px; }
+.tpl-mine-form { display: flex; flex-direction: column; gap: 6px; }
+.tpl-mine-form label { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.tpl-mine-btns { display: flex; gap: 8px; margin-top: 4px; }
+.tpl-hint { margin: 0; }
+.tpl-err { margin: 0; color: var(--ink); border: 1px solid var(--warn); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: 14px; }
+.tpl-notes { margin: 0 0 8px; font-size: 14px; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tpl-notes-full { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tpl-edit { min-height: 36px; font-size: 14px; }
+.tpl-detail .tpl-var label { flex: 0 1 260px; }
+.filters-label { align-self: center; font-size: 13px; font-weight: 600; color: var(--ink-3); white-space: nowrap; padding-right: 2px; }
+
+/* ---------- sheet, tooltip, toast ---------- */
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.sheet {
+  position: fixed; z-index: 41; left: 0; right: 0; bottom: 0;
+  background: var(--sheet-bg); color: var(--ink); border-radius: 18px 18px 0 0; border-top: 1px solid var(--sheet-line);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  max-height: 82vh; overflow-y: auto; box-shadow: 0 -10px 40px rgba(0,0,0,0.25);
+}
+.sheet .grab { width: 40px; height: 4px; border-radius: 4px; background: var(--sheet-line); margin: 4px auto 12px; }
+@media (min-width: 900px) {
+  .sheet { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(520px, 92vw); border-radius: 16px; border: 1px solid var(--sheet-line); padding: 20px 24px; }
+  .sheet .grab { display: none; }
+}
+.sheet-body { display: flex; flex-direction: column; gap: 12px; }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet h2 { font-size: 26px; }
+.facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14px; }
+.facts dt { color: var(--ink-3); }
+.facts dd { margin: 0; }
+.tip {
+  position: fixed; z-index: 35; max-width: 300px; pointer-events: none;
+  background: var(--pop-bg); color: var(--pop-ink); border: 1px solid var(--pop-line); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+}
+.tip b { font-family: var(--font-display); font-size: 15px; display: block; margin-bottom: 2px; color: var(--pop-head); }
+.toast {
+  position: fixed; z-index: 50; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + 14px + env(safe-area-inset-bottom, 0px));
+  background: var(--pop-bg); color: var(--pop-ink); border: 1px solid var(--pop-line); padding: 10px 14px; border-radius: 12px; font-size: 14px;
+  display: flex; gap: 12px; align-items: center; max-width: calc(100vw - 32px); box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+}
+.toast button { appearance: none; border: 0; background: none; color: var(--pop-link); font-weight: 700; cursor: pointer; padding: 4px; }
+@media (min-width: 900px) { .toast { bottom: 24px; } }
+.foot { font-size: 12px; color: var(--ink-3); display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: center; padding-top: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- live build additions (T23): live pill, loading and empty states, feed notes ---------- */
+.pill-live {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase;
+  border: 1px solid var(--good); color: var(--good-ink); border-radius: 99px; padding: 1px 7px; margin-right: 6px;
+}
+.pill-live[data-state="stale"], .pill-live[data-state="off"] { border-color: var(--warn); color: var(--ink-2); }
+.pill-live[data-state="wait"] { border-style: dashed; border-color: var(--ink-3); color: var(--ink-3); }
+.loading { text-align: center; padding: 28px 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.loading strong { font-family: var(--font-display); font-size: 22px; }
+.loading p { margin: 0; color: var(--ink-2); max-width: 46ch; }
+.empty { color: var(--ink-2); font-size: 14px; }
+.empty b { display: block; font-family: var(--font-display); font-size: 18px; color: var(--ink); }
+.review-note { margin: 10px 0 0; font-size: 13px; color: var(--ink-3); }
+.feed-notes { font-size: 12px; color: var(--ink-3); max-width: 70ch; margin: 0 auto; }
+.feed-notes summary { cursor: pointer; text-align: center; }
+.feed-notes ul { margin: 6px 0 0; padding-left: 18px; }
+.stagebar { grid-template-columns: repeat(var(--n, 14), minmax(0, 1fr)); }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* ---------- review hub (#129): Review, IG Teasers, Article, Package ---------- */
+.hub-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hub-head h1 { font-size: 28px; }
+.hub-head .back { padding: 8px 10px 8px 0; }
+.hub-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; border-bottom: 1px solid var(--line); }
+.hub-tabs button {
+  appearance: none; cursor: pointer; min-height: 48px; padding: 6px 4px; border: 0; background: none; color: var(--ink-2);
+  font-family: var(--font-display); font-weight: 700; font-size: 17px; line-height: 1.1;
+  border-bottom: 3px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; text-align: center;
+}
+@media (max-width: 480px) {
+  .hub-tabs { gap: 0; }
+  .hub-tabs button { font-size: 14px; padding: 6px 1px; gap: 3px; letter-spacing: 0; }
+}
+.hub-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.hub-tabs .count { font-family: var(--font-mono); font-size: 11px; border-radius: 99px; padding: 0 6px; background: var(--warn); color: #0a0f1e; }
+.hub-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.vstrip { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.vstrip li { font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; color: var(--ink-2); background: var(--surface); }
+.vstrip li + li::before { content: none; }
+.vstrip li[aria-current="true"] { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+.round { display: flex; flex-direction: column; gap: 10px; }
+.round-top { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
+.round-top h3 { font-size: 22px; }
+.round-head { margin: 0; color: var(--ink-2); font-size: 15px; overflow-wrap: anywhere; }
+.mk { display: flex; flex-wrap: wrap; gap: 6px; }
+.mk span { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 600; background: var(--surface); }
+.mk span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); border: 1px solid var(--ink-3); flex: none; }
+.mk .w { --c: #ffffff; } .mk .g { --c: var(--good); } .mk .r { --c: var(--bad); } .mk .y { --c: var(--warn); }
+.mk b { font-family: var(--font-mono); font-weight: 500; }
+.flow { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.md { overflow-wrap: anywhere; font-size: 16px; line-height: 1.6; max-width: 72ch; }
+.md h2, .md h3, .md h4, .md h5, .md h6 { margin: 1.3em 0 0.4em; }
+.md h2 { font-size: 26px; } .md h3 { font-size: 21px; } .md h4, .md h5, .md h6 { font-size: 18px; }
+.md p { margin: 0 0 0.9em; }
+.md ul, .md ol { margin: 0 0 0.9em; padding-left: 22px; }
+.md li { margin: 0.2em 0; }
+.md blockquote { margin: 0 0 0.9em; padding: 2px 0 2px 12px; border-left: 3px solid var(--accent); color: var(--ink-2); }
+.md code { font-family: var(--font-mono); font-size: 0.86em; background: var(--surface-2); border-radius: 5px; padding: 0 4px; }
+.md pre { margin: 0 0 0.9em; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; overflow-x: auto; max-width: 100%; }
+.md pre code { background: none; padding: 0; }
+.md img { max-width: 100%; height: auto; border-radius: 8px; }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 1.2em 0; }
+.md .tbl { overflow-x: auto; max-width: 100%; margin: 0 0 0.9em; }
+.md table { border-collapse: collapse; font-size: 14px; }
+.md th, .md td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; }
+.art-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pk-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
+.pk-bar .btn { min-width: 0; }
+.pk { display: flex; flex-direction: column; gap: 10px; }
+.pk[data-s="estimate"], .pk[data-s="needs-bj"] { border-color: var(--warn); }
+.pk-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pk-top h3 { font-size: 20px; }
+.pk-state {
+  display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 2px 10px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--line); white-space: nowrap; flex: none;
+}
+.pk-state svg { width: 12px; height: 12px; }
+.pk-state[data-s="ready"] { color: var(--good-ink); border-color: var(--good); }
+.pk-state[data-s="estimate"], .pk-state[data-s="needs-bj"] { background: var(--warn); color: #0a0f1e; border-color: transparent; }
+.pk-val { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pk-label { font-size: 12px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+.pk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.pk-text { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; min-width: 0; }
+.pk-text.path, .pk-text.url, .pk-text.time { font-family: var(--font-mono); font-size: 13px; }
+.pk-text.long { max-height: 18em; overflow-y: auto; }
+.pk-copy { min-width: 84px; padding: 0 12px; }
+.pk-copy[data-done="true"] { color: var(--good-ink); border-color: var(--good); }
+@media (max-width: 440px) { .pk-row { grid-template-columns: minmax(0, 1fr); } .pk-copy { width: 100%; } }
+.pk-reason {
+  font-size: 13px; color: var(--ink); border: 1px solid var(--warn); border-left-width: 4px; border-radius: 8px; padding: 6px 10px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface)); overflow-wrap: anywhere;
+}
+.pk-reason b { font-weight: 700; }
+.pk-src { font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
+.pk-check {
+  appearance: none; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%;
+  min-height: 44px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 15px;
+}
+.pk-check .box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--ink-3); flex: none; display: grid; place-items: center; margin-top: 1px; }
+.pk-check .box svg { width: 14px; height: 14px; }
+.pk-check[aria-pressed="true"] .box { background: var(--good); border-color: transparent; color: #fff; }
+.pk-check[aria-pressed="true"] > span:last-child { color: var(--ink-3); text-decoration: line-through; }
+.pk-plain { font-size: 15px; padding: 2px 2px; overflow-wrap: anywhere; }
+.tz { display: flex; flex-direction: column; gap: 8px; }
+.tz-top { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
+.tz-top h3 { font-size: 22px; }
+.tz dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 14px; }
+.tz dt { color: var(--ink-3); } .tz dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Timeline (issue #572): one row per workstream, steps left to right; red marks are BJ's open asks */
+.tl-sub { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 14px; font-size: 13px; color: var(--ink-3); }
+.tl-sub .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.tl-bar { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.tl-bar .seg { flex: 0 1 auto; min-width: 0; }
+.tl-bar .seg button { padding: 0 14px; white-space: nowrap; }
+.tl-bar .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.tl-flip { flex: none; white-space: nowrap; padding: 8px 2px; font-size: 13px; }
+.tl-count { margin: 0 0 12px; color: var(--ink-3); font-size: 13px; }
+@media (max-width: 440px) { .tl-bar .seg button { padding: 0 10px; font-size: 13px; } }
+.tl-row { margin-bottom: 14px; padding: 14px 16px; }
+.tl-row[data-dim="true"] { opacity: 0.62; }  /* a parked row with an ask stays at full strength: BJ must see it */
+.tl-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.tl-head h3 { font-size: 18px; margin: 0; }
+.tl-kind { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.tl-head a { color: var(--accent); font-size: 13px; }
+.tl-park { font-size: 12px; color: var(--ink-3); background: var(--surface-2); border-radius: 99px; padding: 1px 9px; }
+.tl-more { margin: 6px 0 0; font-size: 13px; opacity: .7; }
+.tl-asks { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.tl-ask { font-size: 13px; display: flex; gap: 8px; align-items: baseline; }
+.tl-ask::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--bad); transform: translateY(1px); }
+.tl-ask a { color: var(--bad-ink); }
+.tl-ask small { color: var(--ink-3); }
+.tl-steps { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px; margin: 0; list-style: none; scroll-snap-type: x proximity; }
+.tl-step { flex: 0 0 auto; min-width: 124px; max-width: 168px; padding: 8px 10px; border: 1px solid var(--line); border-top: 4px solid var(--idle); border-radius: 8px; background: var(--surface-2); font-size: 12.5px; scroll-snap-align: start; }
+.tl-step b { display: block; font-size: 13px; font-weight: 600; line-height: 1.25; margin-bottom: 3px; }
+.tl-step span { display: block; color: var(--ink-3); overflow-wrap: anywhere; }
+.tl-step a { color: var(--accent); }
+.tl-step[data-s="done"] { border-top-color: var(--good); }
+.tl-step[data-s="working"] { border-top-color: var(--accent); background: var(--accent-soft); }
+.tl-step[data-s="you"], .tl-step[data-s="stuck"] { border-top-color: var(--bad); }
+.tl-step[data-s="next"] { border-top-style: solid; }
+.tl-step[data-s="later"] { border-top-style: dashed; }
+.tl-step[data-s="parked"] { border-top-color: var(--idle); filter: grayscale(1); }
+
+/* GitHub Pages copy: no webhook here, so the tap buttons are hidden (issue #250) */
+.ask .replies, .ask form.free, .ask .reply.ghost, .prop .decide, .prop .change-box, [data-eprestart] { display: none !important; }
+.ask::after, .prop::after { content: "Answer in Discord"; display: block; margin-top: 10px; font-size: 13px; opacity: .7; }
+#pin-gate { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: var(--bg, #0b1220); color: var(--ink, #fff); font-family: system-ui, sans-serif; }
+#pin-gate form { display: grid; gap: 12px; width: min(320px, 88vw); text-align: center; }
+#pin-gate input { font-size: 20px; text-align: center; padding: 10px; border-radius: 10px; border: 1px solid #556; background: transparent; color: inherit; }
+#pin-gate button { font-size: 17px; padding: 12px; border-radius: 10px; border: 0; background: #22d3ee; color: #04121c; }
+#pin-gate p { margin: 0; min-height: 1.3em; }
+</style>
+
+<header class="top">
+  <div class="brand">
+    <div class="wordmark">Iron Clinic <span>Studio</span></div>
+    <div class="asof"><span class="pill-live" id="live-pill" data-state="wait">Loading</span><span id="asof"></span></div>
+  </div>
+  <a class="icon-btn" id="prompter-btn" href="ironclinic-prompter://open" title="Opens the interviewer prompter on this Mac. Needs Iron Clinic Prompter.app (tools/prompter/make_app.sh)">Prompter</a>
+  <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch light or dark"></button>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Sections" id="rail"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="tabbar" aria-label="Sections" id="tabbar"></nav>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+/* =====================================================================
+   LIVE BUILD (T23). Layout, styles and interactions are the signed-off
+   mock (dashboard/design/mock.html); the data comes from the artifact
+   database instead of a sample:
+     feed/current  one document built by tools/studio_feed.py and pushed
+                   by the EP (shape: dashboard/SCHEMA.md)
+     inbox/<id>    one document per tap BJ makes here (n-<item> for a
+                   Needs-you answer, p-<proposal> for a decision); the EP
+                   pulls them with `tools/studio_feed.py --pull`
+   Session-free route (T106, dashboard/README.md): the feed is also read
+   from a secret gist (FEED_URL, fetched on load and every 60 s; the
+   database copy is the fallback) and every tap is also posted to a
+   Discord webhook in #producer (WEBHOOK_URL). Both values are filled
+   into a built copy by tools/studio_publish.py; this committed file
+   holds only the placeholders.
+   ===================================================================== */
+let FEED_URL = ""; // opened by the passphrase (see the unlock code at the end of this script)
+const PAGES_SALT = "HArBGhxXENpX0QAB8A3KXg==";
+const PAGES_ITERATIONS = 600000;
+const PAGES_BLOB = "zUJjlfXhmVmzjhElvA3DldXYKmKQYugWkOJrjL893yaFZwa+LyUgB9Tr45GQjGpm6TA25eh0itm+vmwvJ21o582OAgB+1fbjt4E1DRRJ3ul+BwKnMsl3W7phySA5+FoLar/dh78+kR2AbkCSV9hpY7YJ9SQixgTzo4KOGw==";
+const WEBHOOK_URL = ""; // none on the public copy: answers are given in Discord
+const isSet = (u) => /^https:\/\//.test(u);
+const REPO_BLOB = "https://github.com/KillerPenguinz/Iron-Clinic-Production/blob/main/";
+const EMPTY = { generated_at: null, timeline: { github: { state: "missing", fetched_at: null }, sort_default: "recent", sections: [{ id: "reviews", name: "Reviews in flight", rows: 0, asks: 0, loose_asks_more: 0 }, { id: "process", name: "Technical and process", rows: 0, asks: 0, loose_asks_more: 0 }], rows: [], loose_asks: [], loose_asks_more: 0 }, needs_you: [], reviews: [], roles: [], proposals: [], changes: [], threads: [], glossary: [], templates: [], templates_storage: { ssd: "unknown" }, notes: [] };
+let DATA = EMPTY;
+let roleById = {};
+let db = null;
+const load = { state: "wait", msg: "" }; // wait | ok | none | off | error
+const inbox = {}; // doc id -> body, live from the database
+const mine = {};  // template id -> { name, notes }: BJ's own name and notes (database collection tplmine, else this browser)
+let mineCan = null;    // may this viewer change shared data (user.can("data.write")): true, false (show "Read only") or null (not told: keep the control)
+let mineMode = "wait"; // wait | db | local (no database: this browser only) | error (the collection could not be read)
+let lastHash = "";     // the hash the page last set or handled
+let gistFeed = null;   // last good feed from the gist, or null when the last fetch failed
+let dbFeed = null;     // feed/current from the artifact database
+let dbMode = "wait";   // wait | ok | off (no database here)
+let gistTried = false;
+let gistStale = false; // the last gist poll failed; gistFeed (if any) is the last good one
+let feedFrom = null;   // gist | database: which feed DATA shows
+
+/* ---------- helpers ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const EP = "executive-producer";
+const initials = (id) => {
+  if (id === "you") return "BJ";
+  if (id === EP) return "EP";
+  const t = roleById[id]?.title || id || "?";
+  const w = t.replace(/-/g, " ").split(" ").filter(Boolean);
+  return (w.length > 1 ? w[0][0] + w[1][0] : t.slice(0, 2)).toUpperCase();
+};
+const nameOf = (id) => (id === "you" ? "You" : id === EP ? "EP" : roleById[id]?.title || id);
+const PLAIN = { DONE: ["done", "Done"], DONE_WITH_CONCERNS: ["working", "Done, with doubts"], NEEDS_CONTEXT: ["you", "Has a question"], BLOCKED: ["stuck", "Stuck"] };
+const ST_LABEL = { done: "Done", working: "Working", stuck: "Stuck", you: "Needs you", idle: "Idle", next: "Coming up", later: "Later", parked: "Parked" };
+const DAY = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+const SHORT = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
+const CLOCK = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const asDate = (s) => { if (!s) return null; const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + "T12:00:00" : s); return isNaN(d) ? null : d; };
+const fmtDay = (s) => { const d = asDate(s); return d ? DAY.format(d) : "Not set"; };
+const fmtShort = (s) => { const d = asDate(s); return d ? SHORT.format(d) : ""; };
+const fmtStamp = (s) => { const d = asDate(s); return d ? `${SHORT.format(d)} ${CLOCK.format(d)}` : ""; };
+function ago(s) {
+  const d = asDate(s); if (!d) return "";
+  const m = Math.round((Date.now() - d) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
+}
+const daysUntil = (s) => { const d = asDate(s); return d ? Math.ceil((d - Date.now()) / 86400000) : null; };
+
+const ICON = {
+  timeline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h9M3 12h14M3 18h7"/><circle cx="16" cy="6" r="2"/><circle cx="21" cy="12" r="1"/><circle cx="14" cy="18" r="2"/></svg>',
+  now: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  proposals: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>',
+  team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  glossary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h4"/></svg>',
+  templates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8.5 4 2-4 2zM8 21h8"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  bang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v8M12 18.5v.5"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>',
+  q: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7M12 18v.5"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>',
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  panel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'
+};
+function stIcon(s) {
+  if (s === "done") return ICON.check;
+  if (s === "stuck") return ICON.bang;
+  if (s === "working") return ICON.dots;
+  if (s === "you") return ICON.q;
+  return "";
+}
+function statusMark(s, label) {
+  return `<span class="st" data-s="${esc(s)}"><span class="st-icon" aria-hidden="true">${stIcon(s)}</span>${esc(label || ST_LABEL[s])}</span>`;
+}
+
+/* ---------- state ---------- */
+const state = {
+  tlTab: "all",   // Timeline: all, reviews or process; kept in localStorage
+  tlSort: null,    // Timeline "All": "recent" or "oldest"; null follows the feed's sort_default
+  view: "now",
+  freeOpen: {},      // needs-you id -> bool
+  changeOpen: {},    // proposal id -> bool
+  showStages: {},    // review id -> bool
+  teamMode: "chart",
+  chatMode: "stream",
+  rail: "mini",
+  thread: null,
+  gQuery: "",
+  gGroup: "All",
+  tQuery: "",       // Templates: search text
+  tKind: "All",      // Templates: kind filter
+  tId: null,         // Templates: the open template, from the hash #templates/<id>
+  tElems: {},        // Templates: "On screen" filter, element count (1 2 3 4) -> true
+  tSel: {},          // Templates: template id -> chosen variant key (values joined by "."), kept in the hash as v=
+  tEdit: {},         // Templates: template id -> true while its name-and-notes form is open
+  tDrafts: {},       // Templates: template id -> { name, notes, base (the saved version it started from), backup }: one unsaved draft per template
+  tSaving: null,     // Templates: id being saved
+  tErr: {},          // Templates: template id -> last save failure text
+  tConflict: {},     // Templates: template id -> the newer saved text found at save time
+  demoFail: {},      // demo src -> true when the video failed to load
+  pending: {},       // inbox doc id -> true while a write is in flight
+  hookFail: {},      // inbox doc id -> true when the Discord post for that tap failed
+  hookSent: {},      // inbox doc id -> true when the Discord post went through
+  epConfirm: false,  // the Restart the EP button was tapped once and waits for the confirm
+  epBusy: false,     // the !restart post is in flight
+  epSentAt: null,    // when the last !restart went through (ms), for the cool-down
+  hub: { id: null, tab: "review" }, // the review hub on screen (view "hub", hash #review/<id>/<tab>)
+  hubRounds: {}      // round number -> bool: its handoff notes are open
+};
+const VIEWS = [
+  { id: "now", label: "Now" },
+  { id: "timeline", label: "Timeline" },
+  { id: "proposals", label: "Proposals" },
+  { id: "team", label: "Team" },
+  { id: "chat", label: "Chat" },
+  { id: "glossary", label: "Glossary" },
+  { id: "templates", label: "Templates" }
+];
+const nDoc = (id) => "n-" + String(id).replace(/[^A-Za-z0-9_\-.~:@+]+/g, "-").slice(0, 190);
+const pDoc = (id) => "p-" + String(id).replace(/[^A-Za-z0-9_\-.~:@+]+/g, "-").slice(0, 190);
+// An answer is BJ's when the feed says the EP has it (answer file) or a tap sits in the inbox.
+const answerOf = (n) => n.answer ? { label: n.answer.answer, pulled: true } : inbox[nDoc(n.id)] ? { label: inbox[nDoc(n.id)].answer, pulled: false } : null;
+// Proposal states (production/proposals/README.md): proposed waits; approved, approved-with-change
+// and skipped are BJ's decisions; applied and reverted are history.
+const DECIDED_AS = { approved: "approve", "approved-with-change": "change", skipped: "skip" };
+const HISTORY = ["applied", "reverted"];
+const decisionOf = (p) => {
+  if (DECIDED_AS[p.status]) return { d: DECIDED_AS[p.status], note: p.decided && p.decided.note, pulled: true };
+  const t = p.status === "proposed" && inbox[pDoc(p.id)];
+  return t ? { d: t.decision, note: t.note, pulled: false } : null;
+};
+const openNeeds = () => DATA.needs_you.filter((n) => !answerOf(n));
+// Only needs-bj proposals wait on BJ; small ones are applied by the Process editor.
+const openProps = () => DATA.proposals.filter((p) => p.status === "proposed" && p.tier !== "small" && !decisionOf(p));
+
+/* ---------- nav ---------- */
+function renderNav() {
+  const counts = { now: openNeeds().length, proposals: openProps().length };
+  const html = VIEWS.map((v) => {
+    const c = counts[v.id];
+    const badge = c === undefined ? "" : `<span class="count" data-zero="${c === 0}" aria-label="${c} waiting">${c}</span>`;
+    const tipText = v.label + (c ? ` · ${c} waiting` : "");
+    return `<button class="tab" type="button" data-go="${v.id}" data-navtip="${tipText}" ${(state.view === "hub" ? "now" : state.view) === v.id ? 'aria-current="page"' : ""}>${ICON[v.id]}<span class="tab-label">${v.label}</span>${badge}</button>`;
+  }).join("");
+  $("#tabbar").innerHTML = html;
+  const mini = state.rail === "mini";
+  const toggle = `<button class="rail-toggle" type="button" data-railtoggle aria-expanded="${!mini}" data-navtip="${mini ? "Expand menu" : ""}">${ICON.panel}<span>${mini ? "Expand menu" : "Collapse menu"}</span></button>`;
+  const rail = $("#rail");
+  rail.classList.toggle("mini", mini);
+  rail.parentElement.classList.toggle("rail-mini", mini);
+  rail.innerHTML = toggle + html + `<div class="rail-foot">Live data from the repo. Updated ${esc(fmtStamp(DATA.generated_at) || "—")}.</div>`;
+}
+
+/* ---------- header: last updated ---------- */
+function renderAsOf() {
+  const pill = $("#live-pill");
+  const t = DATA.generated_at;
+  const stale = t && Date.now() - asDate(t) > 36 * 3600000;
+  if (load.state === "ok" && t) {
+    pill.dataset.state = stale ? "stale" : "live"; pill.textContent = stale ? "Old" : "Live";
+    const backup = feedFrom === "database" && isSet(FEED_URL) ? " · backup copy" : feedFrom === "gist" && gistStale ? " · couldn’t refresh just now" : "";
+    $("#asof").textContent = `Updated ${fmtStamp(t)} · ${ago(t)}${stale ? " · may be out of date" : ""}${backup}`;
+  } else if (load.state === "wait") {
+    pill.dataset.state = "wait"; pill.textContent = "Loading"; $("#asof").textContent = "Reaching the studio data…";
+  } else {
+    pill.dataset.state = "off"; pill.textContent = load.state === "none" ? "No feed" : "Offline";
+    $("#asof").textContent = load.msg;
+  }
+}
+
+/* ---------- Now ---------- */
+function needsCard(n) {
+  const fromKind = n.from === "ep" ? "ep" : "assistant";
+  const fromName = n.from === "ep" ? "EP" : "Assistant";
+  const a = answerOf(n);
+  if (a) {
+    const undo = a.pulled ? `<span class="small muted">The EP has it.</span>` : `${hookNote(nDoc(n.id))}<button class="linkish" type="button" data-undo="${esc(n.id)}">Undo</button>`;
+    return `<div class="answered">${ICON.check}<span>Sent to the ${fromName}: <b>${esc(a.label)}</b></span>${undo}</div>`;
+  }
+  const busy = state.pending[nDoc(n.id)] ? "disabled" : "";
+  const opts = n.options.map((o) => `<button class="reply ${o.rec ? "rec" : ""}" type="button" data-answer="${esc(n.id)}" data-label="${esc(o.label)}" ${busy}>${esc(o.label)}${o.rec ? " <small>EP picks this</small>" : ""}</button>`).join("");
+  const free = n.allow_text ? (state.freeOpen[n.id] || !n.options.length
+      ? `<form class="free" data-free="${esc(n.id)}"><label class="sr" for="free-${esc(n.id)}">Your answer</label><input id="free-${esc(n.id)}" placeholder="Your answer in a few words" autocomplete="off"><button class="btn" type="submit" ${busy}>Send</button></form>`
+      : `<button class="reply ghost" type="button" data-freeopen="${esc(n.id)}">${ICON.pen}Type it</button>`) : "";
+  const inline = n.allow_text && !state.freeOpen[n.id] && n.options.length;
+  return `<article class="card ask" aria-label="${esc(n.title)}">
+    <div class="ask-meta"><span class="who"><span class="avatar" data-kind="${fromKind}">${fromKind === "ep" ? "EP" : "AS"}</span>${fromName} asks</span><span>·</span><span>${esc(n.review)} · ${esc(n.stage)}</span><span class="time-cost">${esc(n.minutes)} min</span></div>
+    <h3>${esc(n.title)}</h3>
+    <p>${esc(n.body)}</p>
+    ${n.options.length ? `<div class="replies">${opts}${inline ? free : ""}</div>` : ""}
+    ${inline ? "" : free}
+    <details class="why"><summary>Why is this on me?</summary>${esc(n.why)}${n.thread && DATA.threads.some((t) => t.id === n.thread) ? ` <button class="linkish" type="button" data-thread="${esc(n.thread)}">See the chat</button>` : ""}</details>
+  </article>`;
+}
+
+function reviewCard(r) {
+  if (r.state === "paused") {
+    return `<article class="card">
+    <div class="review-top"><h3>${esc(r.name)}</h3><span class="chip">Paused</span></div>
+    ${r.notes.map((t) => `<p class="review-note">${esc(t)}</p>`).join("")}
+  </article>`;
+  }
+  const cur = r.stages.filter((s) => s.s === "stuck" || s.s === "you" || s.s === "working");
+  const doneN = r.stages.filter((s) => s.s === "done").length;
+  const nextStage = r.stages.find((s) => s.s !== "done");
+  const open = !!state.showStages[r.id];
+  const bar = r.stages.map((s) => `<i data-s="${esc(s.s)}" title="${esc(s.name)}: ${esc(s.label || ST_LABEL[s.s])}"></i>`).join("");
+  const list = r.stages.map((s) => `<li>
+      <span class="st" data-s="${esc(s.s)}"><span class="st-icon">${stIcon(s.s)}</span><span class="sr">${esc(s.label || ST_LABEL[s.s])}</span></span>
+      <div><div class="stage-name">${esc(s.name)}</div><div class="stage-sub">${esc(s.who)}</div></div>
+      <div class="stage-when">${s.s === "stuck" || s.s === "you" || s.s === "working" ? statusMark(s.s, s.label || ST_LABEL[s.s]) : s.s === "done" ? esc(fmtShort(s.when) || s.label) : esc(s.label || "")}</div>
+    </li>`).join("");
+  const target = r.golive || r.filming;
+  const left = daysUntil(target);
+  const nowLine = cur.length
+    ? `Now: ${cur.map((s) => `${esc(s.name)} (${esc((s.label || ST_LABEL[s.s]).toLowerCase())})`).join(", ")}.`
+    : nextStage ? `Next: ${esc(nextStage.name)}.` : "Every stage is done.";
+  return `<article class="card">
+    <div class="review-top"><h3>${esc(r.name)}</h3><span class="chip">${esc(r.type)}</span></div>
+    <div class="dates">
+      <div class="date"><div class="eyebrow">Filming</div><b>${esc(fmtDay(r.filming))}</b></div>
+      <div class="date"><div class="eyebrow">Go-live</div><b>${esc(fmtDay(r.golive))}</b></div>
+      <div class="date"><div class="eyebrow">${r.golive ? "Days left" : "Days to filming"}</div><b>${left === null ? "—" : Math.max(left, 0)}</b></div>
+    </div>
+    <div class="stagebar" style="--n:${r.stages.length}" role="img" aria-label="${doneN} of ${r.stages.length} stages done">${bar}</div>
+    <div class="stage-now"><b>${doneN} of ${r.stages.length} done.</b> ${nowLine}</div>
+    ${r.next_you ? `<div class="next-you"><div><div class="eyebrow">Your next part</div>${esc(r.next_you.what)} · ${esc(r.next_you.when)} · <b>${esc(r.next_you.time)}</b></div></div>` : ""}
+    ${(r.touchpoints || []).map((t) => `<div class="next-you" data-touchpoint="${esc(t.id)}" data-state="${esc(t.state)}"><div><div class="eyebrow">${t.state === "waiting" ? "Coming up for you" : "Your part after the shoot"}</div>${esc(t.what)} · ${esc(t.detail || "")}${t.state === "waiting" ? " · waiting for the rough cut" : ""} · <b>${esc(t.time || "time not yet agreed")}</b></div></div>`).join("")}
+    ${r.notes.map((t) => `<p class="review-note">${esc(t)}</p>`).join("")}
+    ${r.hub ? `<button class="btn secondary" type="button" data-hub="${esc(r.id)}" style="margin-top:12px;width:100%">Open the review hub: talk sheet, rounds, teasers, article, package ›</button>` : ""}
+    <button class="linkish toggle-stages" type="button" data-togglestages="${esc(r.id)}" aria-expanded="${open}">${open ? "Hide the checklist" : `Show all ${r.stages.length} stages`}</button>
+    ${open ? `<ol class="stages">${list}</ol>` : ""}
+  </article>`;
+}
+
+function teamTile() {
+  const order = ["stuck", "you", "working", "done", "idle", "later"];
+  const colors = { stuck: "var(--bad)", you: "var(--you)", working: "var(--accent)", done: "var(--good)", idle: "var(--idle)", later: "var(--line)" };
+  const counts = Object.fromEntries(order.map((s) => [s, DATA.roles.filter((r) => r.s === s).length]));
+  const total = DATA.roles.length;
+  const bar = order.filter((s) => counts[s]).map((s) => `<i style="flex:${counts[s]};background:${colors[s]}" title="${ST_LABEL[s]}: ${counts[s]}"></i>`).join("");
+  const legend = order.filter((s) => counts[s]).map((s) => `<span class="st" data-s="${s}"><span class="st-icon" aria-hidden="true">${stIcon(s)}</span>${ST_LABEL[s]} <b>${counts[s]}</b></span>`).join("");
+  const rank = { stuck: 0, you: 1, working: 2, done: 3 };
+  const busy = DATA.roles.filter((r) => r.s in rank).sort((a, b) => rank[a.s] - rank[b.s]);
+  return `<div class="card">
+    <div class="section-head"><h2>Team right now</h2><button class="linkish" type="button" data-go="team">All ${total} roles ›</button></div>
+    <div class="teambar" aria-hidden="true">${bar}</div>
+    <div class="legend">${legend}</div>
+    ${busy.length ? `<ul class="working-list">${busy.map((r) => `<li data-s="${esc(r.s)}"><span>${statusMark(r.s, r.title)}</span><span>${esc(r.note)}</span></li>`).join("")}</ul>` : `<p class="small muted" style="margin:12px 0 0">Nobody is running right now.</p>`}
+    <p class="state-note"><b>Stuck</b> means the dispatch wrapper is still resuming or bumping that role. It becomes a <b>Needs you</b> item only if that fails.</p>
+  </div>`;
+}
+
+function loadingCard() {
+  const text = {
+    wait: ["Loading the studio", "Reaching the feed the EP pushed."],
+    none: ["No feed yet", "The EP pushes one after every produce run. Nothing to show until then."],
+    off: ["Can’t open the studio data here", load.msg],
+    error: ["Can’t reach the studio data", load.msg]
+  }[load.state];
+  return `<div class="card loading" role="status"><strong>${esc(text[0])}</strong><p>${esc(text[1])}</p></div>`;
+}
+
+function renderNow() {
+  if (load.state !== "ok") return `<div class="view"><h1 class="sr">Now</h1>${loadingCard()}${epCard()}</div>`;
+  const open = openNeeds();
+  const mins = open.reduce((a, n) => a + (+n.minutes || 0), 0);
+  const props = openProps();
+  const needsHtml = DATA.needs_you.map(needsCard).join("");
+  const heroText = open.length
+    ? `<strong>${open.length === 1 ? "thing needs" : "things need"} you</strong><span>About ${mins} minute${mins === 1 ? "" : "s"}. Tap an answer.</span>`
+    : `<strong>Nothing needs you</strong><span>The team is working. Pings come through Discord.</span>`;
+  const latest = DATA.changes[0];
+  const nRev = DATA.reviews.length;
+  return `<div class="view" aria-labelledby="h-now">
+    <h1 class="sr" id="h-now">Now</h1>
+    <div class="now-grid">
+      <section aria-labelledby="h-needs">
+        <div class="hero-line"><span class="hero-num" aria-hidden="true">${open.length}</span><div class="hero-text"><h2 class="sr" id="h-needs">Needs you</h2>${heroText}</div></div>
+        ${needsHtml}
+        ${props.length ? `<button class="go-card" type="button" data-go="proposals"><div><strong>${props.length} proposal${props.length === 1 ? "" : "s"} to approve or skip</strong><span>About 5 minutes. Changes to how the team works.</span></div><span class="chev">${ICON.chev}</span></button>` : ""}
+      </section>
+      <div class="view" style="gap:22px">
+        <section aria-labelledby="h-flight">
+          <div class="section-head"><h2 id="h-flight">In flight</h2><span class="more">${nRev} review${nRev === 1 ? "" : "s"}</span></div>
+          ${nRev ? DATA.reviews.map(reviewCard).join("") : `<div class="card empty"><b>No review in flight</b>The next one starts at a Monday kickoff.</div>`}
+        </section>
+        <section>${teamTile()}</section>
+        <section aria-labelledby="h-ep">${epCard()}</section>
+        <section aria-labelledby="h-latest">
+          <div class="section-head"><h2 id="h-latest">Latest change</h2><button class="linkish" type="button" data-go="proposals" data-scroll="changes">Last 5 ›</button></div>
+          ${latest ? `<div class="card"><div class="small muted mono">${esc(fmtShort(latest.when))}</div><b>${esc(latest.what)}</b><div class="small muted">${esc(latest.by)}</div></div>`
+            : `<div class="card empty"><b>No changes logged yet</b>The Process editor logs one line per applied change after a retro.</div>`}
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Proposals ---------- */
+function propCard(p) {
+  const d = decisionOf(p);
+  if (d) {
+    const txt = d.d === "approve" ? "Approved. The process editor applies it and logs it below."
+      : d.d === "change" ? `Approved with your change: “${esc(d.note)}”.`
+      : "Skipped. Noted in the playbook so it doesn’t come back without new evidence.";
+    const undo = d.pulled ? "" : `${hookNote(pDoc(p.id))}<button class="linkish" type="button" data-pundo="${esc(p.id)}">Undo</button>`;
+    return `<div class="answered">${ICON.check}<span><b>${esc(p.title)}</b><br>${txt}</span>${undo}</div>`;
+  }
+  const cheaper = p.second.v === "cheaper";
+  const small = p.tier === "small"; // proposed small fixes: the Process editor applies them
+  const busy = state.pending[pDoc(p.id)] ? "disabled" : "";
+  const changeBox = state.changeOpen[p.id] ? `<div class="change-box">
+      ${cheaper ? `<button class="reply rec" type="button" data-pchange="${esc(p.id)}" data-note="Use the Toolsmith’s cheaper version" ${busy}>Use the Toolsmith’s version</button>` : ""}
+      <form class="free" data-pfree="${esc(p.id)}"><label class="sr" for="pc-${esc(p.id)}">Your change</label><input id="pc-${esc(p.id)}" placeholder="Say the change in a few words" autocomplete="off"><button class="btn" type="submit" ${busy}>Send</button></form>
+    </div>` : "";
+  return `<article class="card prop" aria-label="${esc(p.title)}">
+    <div class="prop-head">
+      <div class="ask-meta"><span class="chip">${esc(p.kind)}</span>${small ? `<span class="chip">Small fix</span>` : ""}<span>${esc(p.source)}</span></div>
+      <h3>${esc(p.title)}</h3>
+    </div>
+    <dl class="parts">
+      <div class="part"><dt>Expected</dt><dd>${esc(p.expected)}</dd></div>
+      <div class="part"><dt>Happened</dt><dd>${esc(p.happened)}</dd></div>
+      <div class="part"><dt>Change</dt><dd>${esc(p.change)}</dd></div>
+      <div class="part cost"><dt>Costs you</dt><dd>${esc(p.cost)}</dd></div>
+    </dl>
+    <div class="second"><span class="avatar">TS</span><div><div class="verdict" data-v="${esc(p.second.v)}">Toolsmith: ${esc(p.second.label)}</div>${esc(p.second.text)}</div></div>
+    ${p.effect || p.evidence ? `<div class="evidence">${p.effect ? `How we’ll know: ${esc(p.effect)} ` : ""}${p.evidence ? `Evidence: ${esc(p.evidence)}` : ""}</div>` : ""}
+    ${small ? `<p class="small muted" style="margin:0">Small fix: the Process editor applies it and logs it below. Nothing for you to decide.</p>` : `<div class="decide">
+      <button class="btn approve" type="button" data-pdecide="${esc(p.id)}" data-d="approve" ${busy}>Approve</button>
+      <button class="btn secondary" type="button" data-popen="${esc(p.id)}" aria-expanded="${!!state.changeOpen[p.id]}">With a change</button>
+      <button class="btn quiet" type="button" data-pdecide="${esc(p.id)}" data-d="skip" ${busy}>Skip</button>
+    </div>
+    ${changeBox}`}
+  </article>`;
+}
+function renderProposals() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Proposals</h1></div>${loadingCard()}</div>`;
+  const open = openProps().length;
+  const active = DATA.proposals.filter((p) => !HISTORY.includes(p.status));
+  const history = DATA.proposals.filter((p) => HISTORY.includes(p.status)).sort((a, b) => String(b.on || "").localeCompare(String(a.on || "")));
+  const head = open ? `${open} waiting · about 5 minutes · at most 3 per review`
+    : active.length ? "Nothing waiting on you. Small fixes below are applied by the Process editor." : "None yet. Proposals come after a review’s retro.";
+  return `<div class="view">
+    <div class="view-head"><h1>Proposals</h1><p>${head}</p></div>
+    ${active.length ? `<section aria-label="Waiting for you" style="gap:14px">${active.map(propCard).join("")}</section>` : ""}
+    <section id="changes" aria-labelledby="h-changes">
+      <div class="section-head"><h2 id="h-changes">Last 5 changes</h2><span class="more">newest first</span></div>
+      <div class="card">${DATA.changes.length ? `<ol class="changes">${DATA.changes.map((c) => `<li><span class="when">${esc(fmtShort(c.when))}</span><div><b>${esc(c.what)}</b><div class="by">${esc(c.by)}${c.ref ? ` · ${esc(c.ref)}` : ""}</div>${c.effect ? `<div class="effect">${esc(c.effect)}</div>` : ""}</div></li>`).join("")}</ol>`
+        : `<div class="empty"><b>No changes logged yet</b>Each applied change gets one line in CHANGELOG.md, and the newest five show here.</div>`}</div>
+    </section>
+    ${history.length ? `<section aria-labelledby="h-history">
+      <div class="section-head"><h2 id="h-history">Earlier proposals</h2><span class="more">applied or reverted</span></div>
+      <div class="card"><ol class="changes">${history.map((p) => `<li><span class="when">${esc(fmtShort(p.on) || "—")}</span><div><b>${esc(p.title)}</b><div class="by">${p.status === "reverted" ? "Reverted: no effect after two reviews" : "Applied"}${p.decided && p.decided.note ? ` · your change: “${esc(p.decided.note)}”` : ""}</div>${p.effect ? `<div class="effect">${esc(p.effect)}</div>` : ""}</div></li>`).join("")}</ol></div>
+    </section>` : ""}
+  </div>`;
+}
+
+/* ---------- Team ---------- */
+function node(r, extra = "") {
+  return `<button class="node ${r.lead ? "lead" : ""} ${extra}" type="button" data-role="${esc(r.id)}" aria-label="${esc(r.title)}: ${esc(ST_LABEL[r.s])}. ${esc(r.note)}. Tap for the job description.">
+    <span class="node-title">${esc(r.title)}</span><span class="tier">${esc(r.tier)}</span>
+    ${statusMark(r.s, `${ST_LABEL[r.s]} · ${r.note}`)}
+  </button>`;
+}
+function deptGroups() {
+  return DATA.roles.filter((r) => r.lead).map((r) => r.group);
+}
+function renderTeam() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Team</h1></div>${loadingCard()}</div>`;
+  const ep = DATA.roles.find((r) => r.group === "top");
+  const staff = DATA.roles.filter((r) => r.group === "staff");
+  const groups = deptGroups();
+  const chart = `<div class="org" aria-label="Org chart">
+    ${ep ? `<div class="org-ep">${node(ep, "ep")}</div><div class="org-stem"></div>` : ""}
+    <div class="eyebrow org-label">Works with the EP</div>
+    <div class="org-staff">${staff.map((r) => node(r)).join("")}</div>
+    <div class="org-stem" style="height:22px"></div>
+    <div class="eyebrow org-label">Departments</div>
+    <div class="org-depts">${groups.map((g) => {
+      const lead = DATA.roles.find((r) => r.group === g && r.lead);
+      const workers = DATA.roles.filter((r) => r.group === g && !r.lead);
+      return `<div class="card dept"><div class="eyebrow dept-name">${esc(g)}</div>${node(lead)}<ul class="workers">${workers.map((w) => `<li>${node(w)}</li>`).join("")}</ul></div>`;
+    }).join("")}</div>
+  </div>`;
+  const list = `<div class="view" style="gap:16px">${["top", "staff", ...groups].map((g) => {
+    const rs = DATA.roles.filter((r) => r.group === g);
+    const title = g === "top" ? "In charge" : g === "staff" ? "Works with the EP" : g;
+    return `<section><h2 class="eyebrow group-title">${esc(title)}</h2><div class="team-list">${rs.map((r) => `<article class="card member">
+      <div class="member-top"><h3>${esc(r.title)}</h3><span class="tier">${esc(r.tier)}</span></div>
+      <div class="nick">${r.crew ? `Name: ${esc(r.crew)}` : "Name: not picked yet"}</div>
+      <p>${esc(r.desc)}</p>
+      <div class="member-top">${statusMark(r.s, ST_LABEL[r.s])}<button class="linkish" type="button" data-role="${esc(r.id)}">Full brief ›</button></div>
+    </article>`).join("")}</div></section>`;
+  }).join("")}</div>`;
+  return `<div class="view">
+    <div class="view-head"><h1>Team</h1>
+      <div class="seg" role="group" aria-label="Show as">
+        <button type="button" data-team="chart" aria-pressed="${state.teamMode === "chart"}">Org chart</button>
+        <button type="button" data-team="list" aria-pressed="${state.teamMode === "list"}">Who does what</button>
+      </div>
+    </div>
+    <p class="small muted" style="margin:-10px 0 0">${state.teamMode === "chart" ? "Live status on every role, from the dispatch log. Tap a role (or hover on desktop) for its job." : "Every role, its model and its job in plain words."}</p>
+    ${state.teamMode === "chart" ? chart : list}
+  </div>`;
+}
+
+/* ---------- Chat ---------- */
+function tagHtml(t) {
+  return t ? `<button class="thread-tag" type="button" data-thread="${esc(t.id)}" aria-label="Open the ${esc(t.review)} ${esc(t.stage)} thread">${esc(t.stage)}</button>` : "";
+}
+function msgHtml(m, t) {
+  if (m.kind === "sys") {
+    return `<div class="sysline" data-tone="${esc(m.tone || "")}"><span>${tagHtml(t)}${esc(m.text)}${m.link ? ` <button class="linkish" type="button" data-go="${esc(m.link)}">Answer it</button>` : ""}</span></div>`;
+  }
+  const kindWord = m.kind === "brief" ? "Asked" : m.kind === "you" ? "You said" : "Reported";
+  const st = m.status && PLAIN[m.status] ? statusMark(PLAIN[m.status][0], PLAIN[m.status][1]) : "";
+  const avKind = m.from === EP ? "ep" : m.from === "you" ? "you" : m.from === "assistant" ? "assistant" : "";
+  return `<div class="msg" data-kind="${esc(m.kind)}">
+    <span class="avatar" data-kind="${avKind}" aria-hidden="true">${esc(initials(m.from))}</span>
+    <div style="min-width:0">
+      <div class="msg-head">${tagHtml(t)}<b>${esc(nameOf(m.from))}</b><span class="to">to ${esc(nameOf(m.to))}</span><time datetime="${esc(m.at || "")}">${esc(fmtStamp(m.at))}</time></div>
+      <div class="bubble">${esc(m.text)}<div class="bubble-foot"><span class="kind">${kindWord}</span>${st}${m.meta ? `<span class="meta">${esc(m.meta)}</span>` : ""}</div></div>
+    </div>
+  </div>`;
+}
+function streamItems() {
+  // Every message from every thread in time order; ties keep their thread order.
+  const items = [];
+  DATA.threads.forEach((t, ti) => t.msgs.forEach((m, mi) => items.push({ m, t, k: m.at || "", ti, mi })));
+  return items.sort((a, b) => (a.k < b.k ? -1 : a.k > b.k ? 1 : a.ti - b.ti || a.mi - b.mi));
+}
+function chatToggle() {
+  return `<div class="seg" role="group" aria-label="Show chat as">
+    <button type="button" data-chatmode="stream" aria-pressed="${state.chatMode === "stream"}">All activity</button>
+    <button type="button" data-chatmode="thread" aria-pressed="${state.chatMode === "thread"}">By thread</button>
+  </div>`;
+}
+function renderStream() {
+  let day = "";
+  const rows = streamItems().map(({ m, t }) => {
+    const d = m.at ? DAY.format(asDate(m.at)) : "";
+    const brk = d && d !== day ? `<div class="daybreak">${esc(d)}</div>` : "";
+    if (d) day = d;
+    return brk + msgHtml(m, t);
+  }).join("");
+  return `<div class="view">
+    <div class="view-head"><h1>Chat</h1>${chatToggle()}</div>
+    <p class="small muted" style="margin:-10px 0 0">Every message between the roles, oldest first, from the dispatch log. Tap a stage tag to open its thread. Read only.</p>
+    <div class="card stream" aria-label="All chat activity"><div class="msgs">${rows || `<div class="empty"><b>No messages yet</b>Every brief and report the dispatch wrapper logs shows up here.</div>`}</div></div>
+  </div>`;
+}
+function renderChat() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Chat</h1></div>${loadingCard()}</div>`;
+  if (state.chatMode === "stream" || !DATA.threads.length) return renderStream();
+  const wide = matchMedia("(min-width: 900px)").matches;
+  const known = DATA.threads.some((x) => x.id === state.thread);
+  const active = known ? state.thread : (wide ? DATA.threads[0].id : null);
+  const list = `<div class="threads" role="list">${DATA.threads.map((t) => {
+    const last = t.msgs.filter((m) => m.kind !== "sys").slice(-1)[0] || t.msgs.slice(-1)[0];
+    return `<button class="thread-btn" role="listitem" type="button" data-thread="${esc(t.id)}" ${active === t.id ? 'aria-current="true"' : ""}>
+      <b>${esc(t.review)} · ${esc(t.stage)}</b>${statusMark(t.s, t.label)}
+      <span class="last">${last && last.from ? esc(nameOf(last.from)) + ": " : ""}${esc(last ? last.text : "")}</span>
+    </button>`;
+  }).join("")}</div>`;
+  const t = DATA.threads.find((x) => x.id === active);
+  const convo = t ? `<div class="card convo" aria-label="${esc(t.review)} ${esc(t.stage)} thread">
+      <div class="convo-head"><button class="icon-btn back" type="button" data-thread="" aria-label="All threads">${ICON.back}</button><div><div class="eyebrow">${esc(t.review)}</div><h2>${esc(t.stage)}</h2></div><span style="margin-left:auto">${statusMark(t.s, t.label)}</span></div>
+      <div class="msgs">${t.msgs.map((m) => msgHtml(m)).join("")}</div>
+    </div>` : "";
+  return `<div class="view">
+    <div class="view-head"><h1>Chat</h1>${chatToggle()}</div>
+    <p class="small muted" style="margin:-10px 0 0">Who asked whom for what, one thread per review and stage. Read only.</p>
+    <div class="chat">${wide || !t ? list : ""}${convo}</div>
+  </div>`;
+}
+
+
+/* ---------- Timeline (issue #572): feed.timeline, dashboard/SCHEMA.md ---------- */
+const safeUrl = (u) => (/^https:\/\//.test(u || "") ? u : null);
+const tlLink = (text, url) => { const u = safeUrl(url); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text); };
+function tlStep(s) {
+  const when = s.s === "done" ? fmtShort(s.when) : s.s === "working" || s.s === "stuck" ? (s.when ? "since " + ago(s.when).replace(" ago", "") : "") : "";
+  const bits = [s.role, when].filter(Boolean).join(" · ");
+  const ref = s.ref ? `<span title="${esc(s.ref)}">${tlLink(s.ref.length > 22 ? s.ref.slice(-14) : s.ref, s.url)}</span>` : "";
+  return `<li class="tl-step" data-s="${esc(s.s)}" title="${esc(s.name + " · " + (ST_LABEL[s.s] || s.s))}"><b>${esc(s.name)}</b><span>${esc(ST_LABEL[s.s] || s.s)}${bits ? " · " + esc(bits) : ""}</span>${ref}</li>`;
+}
+const tlAsk = (a) => `<li class="tl-ask">${tlLink(a.text, a.url)} <small>${esc([a.ref, a.since && fmtShort(a.since)].filter(Boolean).join(" · "))}</small></li>`;
+function tlRow(r) {
+  const link = r.url ? tlLink(r.ref || "open", r.url) : r.folder ? tlLink("folder", REPO_BLOB + encodeURI(r.folder)) : r.ref ? esc(r.ref) : "";
+  return `<section class="card tl-row" data-parked="${!!r.parked}" data-dim="${!!r.parked && !r.asks.length}" aria-label="${esc(r.name)}">
+    <div class="tl-head"><h3>${esc(r.name)}</h3><span class="tl-kind">${esc(r.kind)}</span>${link}${r.parked ? `<span class="tl-park">Parked: ${esc(r.parked.replace(/^Paused:\s*/, "").slice(0, 90))}</span>` : ""}</div>
+    ${r.asks.length ? `<ul class="tl-asks" aria-label="Waiting on you">${r.asks.map(tlAsk).join("")}</ul>` : ""}
+    <ol class="tl-steps">${r.steps.map(tlStep).join("") || `<li class="tl-step" data-s="later"><b>No steps yet</b></li>`}</ol>
+  </section>`;
+}
+const TL_TABS = [{ id: "all", label: "All" }, { id: "reviews", label: "Reviews" }, { id: "process", label: "Technical" }];
+const tlSecOf = (r) => r.section || (r.kind === "review" ? "reviews" : "process"); // a feed older than the sections
+const tlN = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+// Newest first by last_activity, or the reverse. Rows with no date (and every row of an older feed) go last, in feed order.
+function tlSorted(rows, oldest) {
+  const dated = rows.filter((r) => r.last_activity).sort((a, b) => b.last_activity.localeCompare(a.last_activity));
+  if (oldest) dated.reverse();
+  return dated.concat(rows.filter((r) => !r.last_activity));
+}
+function tlList(t, tab, oldest) {
+  const all = tab === "all";
+  const mine = t.rows.filter((r) => all || tlSecOf(r) === tab);
+  const rows = all ? tlSorted(mine, oldest) : mine;
+  const loose = t.loose_asks.filter((a) => all || (a.section || "process") === tab);
+  const secs = (t.sections || []).filter((s) => s.id === tab);
+  const more = all ? t.loose_asks_more : t.sections ? secs.reduce((n, s) => n + s.loose_asks_more, 0) : tab === "process" ? t.loose_asks_more : 0;
+  const asks = !all && secs.length ? secs[0].asks : rows.reduce((n, r) => n + r.asks.length, loose.length + more);
+  return `<p class="tl-count">${tlN(rows.length, "row")} · ${tlN(asks, "open ask")}</p>
+    ${rows.length ? rows.map(tlRow).join("") : `<div class="card tl-row">Nothing here right now.</div>`}
+    ${(loose.length || more) ? `<section class="card tl-row" aria-label="Other asks"><div class="tl-head"><h3>Other asks</h3><span class="tl-kind">not on a row</span></div><ul class="tl-asks">${loose.map(tlAsk).join("")}</ul>${more ? `<p class="tl-more">and ${more} more</p>` : ""}</section>` : ""}`;
+}
+function tlBar(tab, oldest) {
+  const tabs = TL_TABS.map((x) => `<button type="button" data-tltab="${x.id}" aria-pressed="${x.id === tab}">${x.label}</button>`).join("");
+  const flip = tab === "all" ? `<button class="linkish tl-flip" type="button" data-tlsort title="Flip the order">${oldest ? "oldest first ↑" : "newest first ↓"}</button>` : "";
+  return `<div class="tl-bar"><div class="seg" role="group" aria-label="Timeline view">${tabs}</div>${flip}</div>`;
+}
+function renderTimeline() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Timeline</h1></div>${loadingCard()}</div>`;
+  const t = DATA.timeline || EMPTY.timeline;
+  const gh = t.github.state === "ok" ? "" : t.github.state === "stale" ? `<span>GitHub last read ${esc(ago(t.github.fetched_at))}</span>` : `<span>GitHub not connected: build steps from reports only, no pilots</span>`;
+  const key = ["done", "working", "you", "next", "parked"].map((k) => `<span><i class="dot" style="background:${{ done: "var(--good)", working: "var(--accent)", you: "var(--bad)", next: "var(--idle)", parked: "var(--idle)" }[k]}"></i>${ST_LABEL[k] === "Needs you" ? "Needs you (red)" : ST_LABEL[k]}</span>`).join("");
+  const tab = TL_TABS.some((x) => x.id === state.tlTab) ? state.tlTab : "all";
+  const oldest = (state.tlSort || t.sort_default) === "oldest";
+  return `<div class="view">
+    <div class="view-head"><h1>Timeline</h1><p>Every review, build and pilot, left to right: done, in flight, still to come. Red is waiting on you.</p></div>
+    ${tlBar(tab, oldest)}
+    <div class="tl-sub">${key}${gh}</div>
+    <div>${tlList(t, tab, oldest)}</div>
+  </div>`;
+}
+
+/* ---------- Glossary ---------- */
+const G_GROUPS = ["All", "Statuses", "Stages", "Labels", "Review work", "Team"];
+function renderGlossary() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Glossary</h1></div>${loadingCard()}</div>`;
+  return `<div class="view">
+    <div class="view-head"><h1>Glossary</h1><p>Every word the team uses, from GLOSSARY.md and the stage map.</p></div>
+    <div class="gl-tools">
+      <div class="search">${ICON.search}<label class="sr" for="gq">Search the glossary</label><input id="gq" type="search" placeholder="Search, e.g. stuck or Talk Sheet" value="${esc(state.gQuery)}" autocomplete="off"></div>
+      <div class="filters" role="group" aria-label="Filter">${G_GROUPS.map((g) => `<button type="button" data-ggroup="${g}" aria-pressed="${state.gGroup === g}">${g}</button>`).join("")}</div>
+    </div>
+    <div class="card"><dl class="terms" id="terms"></dl></div>
+  </div>`;
+}
+function renderTerms() {
+  const el = $("#terms"); if (!el) return;
+  const q = state.gQuery.trim().toLowerCase();
+  const rows = DATA.glossary.filter((e) => (state.gGroup === "All" || e.g === state.gGroup) &&
+    (!q || (e.term + " " + (e.code || "") + " " + e.def).toLowerCase().includes(q)));
+  el.innerHTML = rows.length ? rows.map((e) => `<div class="term"><dt>${esc(e.term)}${e.code ? `<span class="code">${esc(e.code)}</span>` : ""}</dt><dd>${esc(e.def)}</dd>${state.gGroup === "All" ? `<span class="grp">${esc(e.g)}</span>` : ""}</div>`).join("")
+    : `<div class="term"><dt>No match</dt><dd>Nothing ${state.gGroup === "All" ? "in the glossary" : "under " + esc(state.gGroup)} matches “${esc(state.gQuery)}”. Try a shorter word or tap All.</dd></div>`;
+}
+
+/* ---------- Templates (issue #411): the menu of reusable video pieces ----------
+   templates[] and templates_storage in the feed (dashboard/SCHEMA.md), from dashboard/templates.toml.
+   Demo source, in order: a local base (#templates?demos=<url of the SSD _menu folder>, or ?demos= on the page URL;
+   for viewing on the laptop with the SSD mounted), then the hosted copy (demo.url, uploaded as an Artifact asset).
+   Variants: a template may declare axes (a drop-down each); the chosen values joined by "." are the variant key, kept in the
+   hash as v=<id>:<key>[,<id>:<key>]. BJ's own name and notes live in the database collection tplmine/<template id> (or this
+   browser's localStorage when there is no database); they are merged over the registry at render time and never written elsewhere. */
+const T_KINDS = [["All", "All"], ["remotion", "Overlays"], ["fusion", "Fusion"], ["powerbin", "Power Bin"], ["look", "Looks"], ["sound", "Sound"]];
+const T_ELEMS = [[1, "1"], [2, "2"], [3, "3"], [4, "4+"]];
+const T_KIND_NAME = { remotion: "Overlay", fusion: "Fusion", powerbin: "Power Bin", look: "Look", sound: "Sound" };
+const T_STATUS = { "in-use": "In use", experimental: "Experimental", parked: "Parked" };
+const NAME_MAX = 80, NOTES_MAX = 2000, MINE_KEY = "ics-tpl-mine";
+const tplById = (id) => (DATA.templates || []).find((t) => t.id === id);
+const refName = (r) => encodeURIComponent(String(r).split("/").pop());
+// Only a local base is accepted (localhost, 127.0.0.1, *.local over http, or file://): a crafted link must not make the page
+// fetch from an arbitrary origin. Returns { url } (usable base, trailing slash), { rejected: true } or null (none given).
+function demoBase() {
+  let v = null;
+  try { v = new URLSearchParams(location.search).get("demos"); } catch (_) {}
+  if (!v) { const q = location.hash.indexOf("?"); if (q >= 0) { try { v = new URLSearchParams(location.hash.slice(q + 1)).get("demos"); } catch (_) {} } }
+  if (!v) return null;
+  try {
+    const u = new URL(v);
+    const local = u.protocol === "file:" || (u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1" || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.local$/i.test(u.hostname)));
+    if (local && !u.username && !u.password) return { url: u.href.replace(/[?#].*$/, "").replace(/\/*$/, "/") };
+  } catch (_) {}
+  return { rejected: true };
+}
+
+/* ---- variants ---- */
+const tplAxes = (t) => t.axes || [];
+const tplDefaultSel = (t) => Object.fromEntries(tplAxes(t).map((a) => [a.id, a.default || a.options[0].value]));
+function tplSel(t) { // the chosen value per axis; state.tSel[id] is the variant key (a stale or unknown value falls back to the default)
+  const d = tplDefaultSel(t), vals = String(state.tSel[t.id] || "").split("."), out = {};
+  tplAxes(t).forEach((a, n) => { out[a.id] = a.options.some((o) => o.value === vals[n]) ? vals[n] : d[a.id]; });
+  return out;
+}
+const tplKey = (t, sel) => tplAxes(t).map((a) => sel[a.id]).join(".");
+function tplVariant(t) {
+  const sel = tplSel(t), axes = tplAxes(t);
+  return { sel, key: tplKey(t, sel), isDefault: tplKey(t, sel) === tplKey(t, tplDefaultSel(t)), has: axes.length > 0,
+    opts: axes.map((a) => a.options.find((o) => o.value === sel[a.id])) };
+}
+function combos(t) { // every combination of the axes, as arrays of options
+  let out = [[]];
+  for (const a of tplAxes(t)) out = out.flatMap((c) => a.options.map((o) => [...c, o]));
+  return out;
+}
+const optElements = (t, opts) => { for (let i = opts.length - 1; i >= 0; i--) if (opts[i] && opts[i].elements != null) return opts[i].elements; return t.elements || 1; };
+const optText = (t, opts, f) => { for (let i = opts.length - 1; i >= 0; i--) { const v = opts[i] && opts[i][f]; if (v && (!Array.isArray(v) || v.length)) return v; } return t[f]; };
+const tplBuckets = (t) => new Set(combos(t).map((c) => Math.min(4, optElements(t, c))));
+// "My name" and "my notes" win over nothing: they only add text; the registry fields are never replaced.
+const mineOf = (id) => mine[id] || null;
+const tplMatches = (t, q) => {
+  const m = mineOf(t.id) || {};
+  return (t.name + " " + (t.aliases || []).join(" ") + " " + t.purpose + " " + (m.name || "") + " " + (m.notes || "")).toLowerCase().includes(q);
+};
+function varHtml(t) {
+  const axes = tplAxes(t);
+  if (!axes.length) return "";
+  const sel = tplSel(t);
+  return `<div class="tpl-var">${axes.map((a) => `<label>${esc(a.label)}<select data-tvar="${esc(t.id)}" data-axis="${esc(a.id)}">${a.options.map((o) => `<option value="${esc(o.value)}"${o.value === sel[a.id] ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select></label>`).join("")}</div>`;
+}
+function parseV(str) { // "split-frame:pip-br,other:x" -> { "split-frame": "pip-br", other: "x" } (the feed may not be loaded yet)
+  const out = {};
+  for (const part of String(str || "").split(",")) {
+    const i = part.indexOf(":");
+    if (i > 0) out[part.slice(0, i)] = part.slice(i + 1);
+  }
+  return out;
+}
+function vHash() { // only non-default choices are written
+  return (DATA.templates || []).filter((t) => tplAxes(t).length && !tplVariant(t).isDefault).map((t) => `${t.id}:${tplVariant(t).key}`).join(",");
+}
+function tplQuery(demos) {
+  const p = [];
+  if (demos) p.push("demos=" + encodeURIComponent(demos));
+  const v = vHash();
+  if (v) p.push("v=" + v);
+  return p.length ? "?" + p.join("&") : "";
+}
+function hashQuery() { const q = location.hash.indexOf("?"); return q >= 0 ? new URLSearchParams(location.hash.slice(q + 1)) : new URLSearchParams(""); }
+function syncTplHash() { // the open view's link now carries the variant choices; same history entry
+  if (state.view !== "templates") return;
+  const hash = "templates" + (state.tId ? "/" + encodeURIComponent(state.tId) : "") + tplQuery(hashQuery().get("demos"));
+  if (location.hash.slice(1) !== hash) { history.replaceState(history.state, "", "#" + hash); lastHash = hash; }
+}
+
+/* ---- demos ---- */
+// The demo record for the chosen variant: the template's own (no axes, or the default variant unless the variant map names it),
+// the variant's entry, or null (nothing rendered for this variant yet).
+function demoRef(t) {
+  const d = t.demo;
+  if (!d) return null;
+  const v = tplVariant(t);
+  if (!v.has) return d;
+  const vd = (d.variants || {})[v.key];
+  if (vd) return { ...d, loop: vd.loop || d.loop, poster: vd.poster, url: vd.url, poster_url: vd.poster_url, on_ssd: vd.on_ssd };
+  return v.isDefault ? d : null;
+}
+// { src, poster, from: "ssd" | "hosted" } or null when this page has nowhere to play the demo from.
+function demoSrc(d, base) {
+  if (!d || d.kind !== "video" || !d.loop) return null;
+  if (base && base.url && d.on_ssd !== false) return { src: base.url + refName(d.loop), poster: d.poster ? base.url + refName(d.poster) : null, from: "ssd" };
+  if (d.url) return { src: d.url, poster: d.poster_url || null, from: "hosted" };
+  return null;
+}
+function demoHtml(t, big) {
+  const d = demoRef(t), ssd = (DATA.templates_storage || {}).ssd, v = tplVariant(t);
+  const msg = (h, b) => `<div class="demo${big ? " big" : ""}"><div class="demo-msg"><b>${h}</b>${b}</div></div>`;
+  if (!d && v.has && t.demo) return msg("No demo yet", "This variant has not been rendered yet.");
+  if (!d || d.kind === "none" || !d.loop) return msg("No demo yet", esc(d && d.reason ? d.reason : "Nothing has been rendered for this one."));
+  if (d.kind !== "video") return msg("No demo yet", "This kind of demo is not built into the page yet.");
+  const ds = demoSrc(d, demoBase());
+  if (!ds) {
+    if (demoBase() && demoBase().rejected) return msg("Demo not available", "The demos address in this link is not allowed (only localhost, 127.0.0.1, *.local and file:// are accepted), so it was ignored.");
+    if (v.has && !v.isDefault) return msg("No demo yet", "This variant has not been rendered yet.");
+    return msg("Demo not available", ssd === "unplugged"
+      ? "The SSD is not connected and no saved preview has been uploaded yet."
+      : "The loop is on the SSD but has not been uploaded to this page yet.");
+  }
+  if (state.demoFail[ds.src]) {
+    return msg(ds.from === "ssd" ? "SSD not connected" : "Demo not available",
+      ds.from === "ssd" ? "This demo plays from the SSD and the file could not be read. Plug it in and reload." : "The saved preview could not be loaded. Reload to try again.");
+  }
+  // Cards carry the poster only: no src, no autoplay. The observer below loads and plays the few that are on screen.
+  // The detail view's one video autoplays.
+  const attrs = `class="demo-video" data-src="${esc(ds.src)}"${ds.poster ? ` poster="${esc(ds.poster)}"` : ""} muted loop playsinline aria-label="Looping demo of ${esc(t.name)}"`;
+  return `<div class="demo${big ? " big" : ""}">${big ? `<video ${attrs} src="${esc(ds.src)}" autoplay preload="metadata"></video>` : `<video ${attrs} preload="none"></video>`}</div>`;
+}
+// Playing videos on the menu: only cards that are on screen load and play, at most DEMO_CAP at once (3 narrow, 6 wide);
+// a card that scrolls off, or is over the cap, is paused and released (src removed) so a phone never holds 25 downloads.
+const demoCap = () => (matchMedia("(min-width: 900px)").matches ? 6 : 3);
+let demoObs = null, demoVisible = [];
+function demoStop(v) { try { v.pause(); } catch (_) {} if (v.hasAttribute("src")) { v.removeAttribute("src"); v.load(); } }
+function demoPump() {
+  demoVisible = demoVisible.filter((v) => v.isConnected);
+  demoVisible.forEach((v, i) => {
+    if (i < demoCap()) {
+      if (!v.hasAttribute("src")) { v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    } else demoStop(v);
+  });
+}
+function observeDemos() {
+  if (demoObs) demoObs.disconnect();
+  demoVisible = [];
+  const cards = [...document.querySelectorAll(".tpl-card video.demo-video")];
+  if (!cards.length || !("IntersectionObserver" in window)) return;
+  demoObs = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      const v = en.target;
+      if (en.isIntersecting) { if (!demoVisible.includes(v)) demoVisible.push(v); }
+      else { demoVisible = demoVisible.filter((x) => x !== v); demoStop(v); }
+    }
+    demoPump();
+  }, { rootMargin: "0px", threshold: 0.25 });
+  cards.forEach((v) => demoObs.observe(v));
+}
+function tplBanner() {
+  const ssd = (DATA.templates_storage || {}).ssd, base = demoBase();
+  const local = mineMode === "local" ? `<div class="tpl-banner" data-s="unplugged"><b>Saved on this device only.</b> The shared database is not available here, so your names and notes stay in this browser.</div>` : "";
+  const err = mineMode === "error" ? `<div class="tpl-banner" data-s="unplugged"><b>Your names and notes did not load.</b> Reload to try again; anything you save may not show up.</div>` : "";
+  if (base && base.rejected) return `<div class="tpl-banner" data-s="unplugged"><b>Demos address ignored.</b> The <span class="mono">demos</span> address in this link is not allowed; only localhost, 127.0.0.1, *.local and file:// bases are accepted.</div>` + local + err;
+  if (base) return `<div class="tpl-banner" data-s="local"><b>Playing from the SSD.</b> Demos load from <span class="mono">${esc(base.url)}</span>. If one will not play, the SSD is not connected.</div>` + local + err;
+  if (ssd === "unplugged") return `<div class="tpl-banner" data-s="unplugged"><b>SSD not connected</b> when this page’s data was built. Demos here are the saved previews that were uploaded; full-quality files and new renders need the SSD.</div>` + local + err;
+  return `<div class="tpl-banner" data-s="ok">Demos are small saved previews. The full-quality files live on the SSD.</div>` + local + err;
+}
+
+/* ---- BJ's own name and notes ----
+   One draft per template id (state.tDrafts): opening another card, Escape or a remote change never loses what he typed.
+   `at` is the version: a save first reads the stored document and, if its `at` is not the one the editor opened on (another
+   device or tab saved meanwhile), shows the newer text beside his draft instead of overwriting it. */
+const draftOf = (id) => state.tDrafts[id] || null;
+function isDirty(id) {
+  const d = draftOf(id), m = mineOf(id) || {};
+  return !!d && (d.name !== (m.name || "") || d.notes !== (m.notes || ""));
+}
+const editorsOpen = () => Object.keys(state.tEdit).some((k) => state.tEdit[k]);
+const msigOf = (id) => JSON.stringify([mineOf(id), mineCan, isDirty(id)]);
+function errReason(e) {
+  const code = e && e.code;
+  if (code === "read_only") return "you can look at names and notes but not change them";
+  if (code === "wait") return "not connected to the database yet; try again in a moment";
+  if (code === "quota_exceeded") return "the database is full";
+  if (code === "resource_exhausted") return "too many saves too quickly; wait a moment";
+  if (code === "revoked" || code === "not_granted") return "your access to this page changed; reload it";
+  if (code === "invalid_argument" || code === "transform_error") return "the database refused this text";
+  if (code === "storage") return "this browser would not store it (a private window, or storage is full)";
+  return "the database did not answer";
+}
+function mineHtml(t, detail) {
+  const id = t.id, m = mineOf(id) || {}, editing = !!state.tEdit[id], k = detail ? "d" : "c";
+  const wrap = (inner) => `<div class="tpl-mine${detail ? " tpl-sec" : " tpl-nonav"}" data-mid="${esc(id)}">${inner}</div>`;
+  const readonly = mineCan === false;
+  if (editing && !readonly) {
+    const dr = draftOf(id) || { name: "", notes: "" }, busy = state.tSaving === id, dirty = isDirty(id);
+    const err = state.tErr[id] ? `<p class="tpl-err" role="alert">${esc(state.tErr[id])}</p>` : "";
+    const cf = state.tConflict[id];
+    const conflict = cf ? `<div class="tpl-err tpl-conflict" role="alert"><b>Changed somewhere else while you were editing.</b>
+        <span class="small">${cf.gone ? "It was cleared there." : "Newer version:"}</span>
+        ${cf.gone ? "" : `<dl class="facts"><dt>Name</dt><dd>${cf.name ? esc(cf.name) : '<span class="muted">none</span>'}</dd><dt>Notes</dt><dd class="tpl-notes-full">${cf.notes ? esc(cf.notes) : '<span class="muted">none</span>'}</dd></dl>`}
+        <span class="small">Your text below is kept either way.</span>
+        <div class="tpl-mine-btns"><button class="btn" type="button" data-mkeep="${esc(id)}">Keep mine</button><button class="btn secondary" type="button" data-mnewer="${esc(id)}">Use newer</button></div></div>` : "";
+    const back = dr.backup ? `<div class="small tpl-hint">Your text before you took the newer one: <button class="linkish" type="button" data-mrestore="${esc(id)}">put mine back</button></div>` : "";
+    return wrap(`<form class="tpl-mine-form" data-mine="${esc(id)}" autocomplete="off">
+      ${detail ? "<h2>My name and notes</h2>" : ""}
+      ${dirty ? '<span class="chip" data-s="experimental">Unsaved draft</span>' : ""}
+      <label for="mn-${k}-${esc(id)}">My name for it</label>
+      <input id="mn-${k}-${esc(id)}" data-mdraft="name" maxlength="${NAME_MAX}" value="${esc(dr.name)}" placeholder="What you call it, e.g. face pop">
+      <label for="mt-${k}-${esc(id)}">My notes</label>
+      <textarea id="mt-${k}-${esc(id)}" data-mdraft="notes" rows="${detail ? 5 : 3}" maxlength="${NOTES_MAX}" placeholder="Anything you want to find it by">${esc(dr.notes)}</textarea>
+      <p class="small muted tpl-hint">Only for you: search finds these. The real name, id and file stay as they are. Empty clears. Enter in the name, or Cmd/Ctrl+Enter in the notes, saves; Escape closes and keeps your text.${mineMode === "local" ? " <b>Saved on this device only.</b>" : ""}</p>
+      ${conflict}${back}${err}
+      <div class="tpl-mine-btns"><button class="btn" type="submit"${busy ? " disabled" : ""}>${busy ? "Saving…" : "Save"}</button><button class="btn quiet" type="button" data-mcancel="${esc(id)}"${busy ? " disabled" : ""}>Close</button>${dirty ? `<button class="linkish" type="button" data-mdiscard="${esc(id)}"${busy ? " disabled" : ""}>Discard my changes</button>` : ""}</div>
+    </form>`);
+  }
+  const has = m.name || m.notes, draft = isDirty(id) && !readonly;
+  const shown = detail
+    ? `<h2>My name and notes</h2>${has ? `<dl class="facts"><dt>My name</dt><dd>${m.name ? esc(m.name) : '<span class="muted">not set</span>'}</dd><dt>My notes</dt><dd class="tpl-notes-full">${m.notes ? esc(m.notes) : '<span class="muted">none</span>'}</dd></dl>` : '<p class="muted small" style="margin:0">Nothing yet. Add a name or notes you would search for.</p>'}`
+    : (m.notes ? `<p class="tpl-notes">${esc(m.notes)}</p>` : "");
+  const action = readonly
+    ? `<span class="muted small tpl-ro">Read only: you can see names and notes here but not change them.</span>`
+    : `${draft ? '<span class="chip" data-s="experimental">Unsaved draft</span> ' : ""}<button class="btn quiet tpl-edit" type="button" data-medit="${esc(id)}" aria-label="${draft ? "Continue editing" : has ? "Edit" : "Add"} my name and notes for ${esc(t.name)}">${draft ? "Continue editing" : has ? "Edit my name and notes" : "Add my name or notes"}</button>`;
+  return wrap(`${shown}<div>${action}</div>`);
+}
+function readLocalMine() {
+  try { const raw = JSON.parse(localStorage.getItem(MINE_KEY) || "{}"); return raw && typeof raw === "object" ? raw : {}; } catch (_) { return {}; }
+}
+function cleanMine(b) {
+  const name = typeof (b && b.name) === "string" ? b.name.slice(0, NAME_MAX) : "", notes = typeof (b && b.notes) === "string" ? b.notes.slice(0, NOTES_MAX) : "";
+  const at = typeof (b && b.at) === "string" ? b.at : null;
+  return name || notes ? { name, notes, at } : null;
+}
+function loadLocalMine() {
+  for (const k of Object.keys(mine)) delete mine[k];
+  const raw = readLocalMine();
+  for (const [id, b] of Object.entries(raw)) { const c = cleanMine(b); if (c) mine[id] = c; }
+}
+const focusMine = (id, sel) => { const i = document.querySelector(`.tpl-mine[data-mid="${CSS.escape(id)}"] ${sel}`); if (i) i.focus(); };
+function openEdit(id) {
+  const m = mineOf(id) || {};
+  if (!isDirty(id)) state.tDrafts[id] = { name: m.name || "", notes: m.notes || "", base: m.at || null }; // a clean draft is refreshed; an unsaved one is kept
+  state.tEdit[id] = true; state.tErr[id] = null;
+  refreshMine(id);
+  focusMine(id, '[data-mdraft="name"]');
+}
+function closeEdit(id) { // closes the form; the draft stays while it differs from what is saved
+  delete state.tEdit[id]; state.tErr[id] = null; delete state.tConflict[id];
+  if (!isDirty(id)) delete state.tDrafts[id];
+  refreshMine(id);
+  focusMine(id, "[data-medit]");
+  flushDeferred();
+}
+function discardDraft(id) {
+  delete state.tDrafts[id]; delete state.tEdit[id]; state.tErr[id] = null; delete state.tConflict[id];
+  refreshMine(id);
+  focusMine(id, "[data-medit]");
+  flushDeferred();
+}
+async function saveMine(id, force) {
+  if (state.tSaving) return;
+  const dr = draftOf(id); if (!dr) return;
+  const name = dr.name.trim().slice(0, NAME_MAX), notes = dr.notes.trim().slice(0, NOTES_MAX);
+  state.tSaving = id; state.tErr[id] = null; refreshMine(id);
+  try {
+    if (mineCan === false) throw { code: "read_only" };
+    let cur = null;
+    if (mineMode === "db" && db) { const s = await db.collection("tplmine").doc(id).get(); cur = s.exists ? cleanMine(s.data()) : null; }
+    else if (mineMode === "local") { try { cur = cleanMine(readLocalMine()[id]); } catch (_) { cur = null; } }
+    else throw { code: "wait" };
+    const curAt = cur ? cur.at : null;
+    if (!force && curAt !== (dr.base || null)) { // saved elsewhere since this editor opened: never overwrite blindly
+      state.tConflict[id] = { name: cur ? cur.name : "", notes: cur ? cur.notes : "", at: curAt, gone: !cur };
+      state.tSaving = null; refreshMine(id);
+      return;
+    }
+    const at = new Date().toISOString();
+    if (mineMode === "db") {
+      const ref = db.collection("tplmine").doc(id);
+      if (!name && !notes) await ref.delete(); else await ref.set({ name, notes, at });
+    } else {
+      const raw = readLocalMine();
+      if (!name && !notes) delete raw[id]; else raw[id] = { name, notes, at };
+      try { localStorage.setItem(MINE_KEY, JSON.stringify(raw)); } catch (_) { throw { code: "storage" }; }
+    }
+    if (!name && !notes) delete mine[id]; else mine[id] = { name, notes, at };
+    delete state.tDrafts[id]; delete state.tEdit[id]; delete state.tConflict[id];
+    state.tSaving = null;
+    refreshMine(id, true);
+    flushDeferred();
+  } catch (e) {
+    state.tSaving = null;
+    state.tErr[id] = `It did not save: ${errReason(e)}. Your text is still here.`;
+    refreshMine(id);
+  }
+}
+function keepMine(id) { const cf = state.tConflict[id], dr = draftOf(id); if (cf && dr) { dr.base = cf.at; delete state.tConflict[id]; saveMine(id, true); } }
+function useNewer(id) {
+  const cf = state.tConflict[id], dr = draftOf(id); if (!cf || !dr) return;
+  state.tDrafts[id] = { name: cf.name, notes: cf.notes, base: cf.at, backup: { name: dr.name, notes: dr.notes } }; // his text stays one click away
+  delete state.tConflict[id];
+  refreshMine(id);
+}
+function restoreMine(id) {
+  const dr = draftOf(id); if (!dr || !dr.backup) return;
+  state.tDrafts[id] = { name: dr.backup.name, notes: dr.backup.notes, base: dr.base };
+  refreshMine(id);
+}
+// Re-draw one template's name-and-notes area only; `whole` re-draws its card too (the title changes), never the detail's canonical heading.
+function refreshMine(id, whole) {
+  const t = tplById(id); if (!t) return;
+  if (state.tId === id) {
+    const el = document.querySelector(".tpl-mine[data-mid]"); if (el) el.outerHTML = mineHtml(t, true);
+  } else {
+    const card = document.querySelector(`.tpl-card[data-tid="${CSS.escape(id)}"]`);
+    if (card) { if (whole) { card.outerHTML = tplCard(t); observeDemos(); } else { const el = card.querySelector(".tpl-mine"); if (el) el.outerHTML = mineHtml(t, false); card.dataset.msig = msigOf(id); } }
+  }
+  tplSig = tplSigNow();
+}
+// While an editor is open a remote snapshot or feed refresh must not rebuild it (focus and caret would be lost): only closed cards are patched,
+// the rest waits (tplDeferred) until the last editor closes.
+let tplDeferred = false;
+function patchClosedCards() {
+  let changed = false;
+  document.querySelectorAll(".tpl-card").forEach((card) => {
+    const id = card.dataset.tid, t = tplById(id);
+    if (!t || state.tEdit[id] || card.dataset.msig === msigOf(id)) return;
+    card.outerHTML = tplCard(t); changed = true;
+  });
+  if (changed) observeDemos();
+}
+function flushDeferred() {
+  if (tplDeferred && !editorsOpen()) { tplDeferred = false; tplSig = null; render(); }
+}
+function refreshCard(id) {
+  const t = tplById(id), card = document.querySelector(`.tpl-card[data-tid="${CSS.escape(id)}"]`);
+  if (!t || !card) return;
+  card.outerHTML = tplCard(t);
+  observeDemos();
+  tplSig = tplSigNow();
+}
+function setVariant(id, axis, value) {
+  const t = tplById(id); if (!t) return;
+  state.tSel[id] = tplKey(t, { ...tplSel(t), [axis]: value });
+  syncTplHash();
+  if (state.tId) { tplSig = null; render(); }
+  else {
+    refreshCard(id);
+    const s = document.querySelector(`.tpl-card[data-tid="${CSS.escape(id)}"] select[data-axis="${CSS.escape(axis)}"]`); if (s) s.focus({ preventScroll: true });
+  }
+}
+function tplSigNow() {
+  return JSON.stringify([DATA.generated_at, load.state, state.tId, state.tQuery, state.tKind, state.tElems, state.tSel, state.tEdit, Object.keys(state.tDrafts).filter(isDirty), mine, mineMode, mineCan, state.demoFail, session.copied, demoBase()]);
+}
+
+/* ---- the menu ---- */
+function tplCard(t) {
+  const m = mineOf(t.id) || {}, title = m.name || t.name;
+  return `<article class="card tpl-card" data-tid="${esc(t.id)}" data-msig="${esc(msigOf(t.id))}" data-go="templates/${esc(t.id)}">${demoHtml(t, false)}${varHtml(t) ? `<div class="tpl-nonav tpl-varrow">${varHtml(t)}</div>` : ""}<button class="tpl-open" type="button" data-go="templates/${esc(t.id)}" aria-label="Open ${esc(title)}"><div class="tpl-body">
+    <span class="tpl-name">${esc(title)}</span>${m.name ? `<span class="tpl-canon">${esc(t.name)}</span>` : ""}<p class="tpl-purpose">${esc(t.purpose)}</p>
+    <div class="tpl-chips"><span class="chip" data-s="${esc(t.status)}">${esc(T_STATUS[t.status] || t.status)}</span><span class="chip">${esc(T_KIND_NAME[t.kind] || t.kind)}</span>${t.format ? `<span class="chip">${esc(t.format)}</span>` : ""}</div>
+  </div></button>${mineHtml(t, false)}</article>`;
+}
+function renderTemplates() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Templates</h1></div>${loadingCard()}</div>`;
+  if (state.tId) return renderTemplateDetail(tplById(state.tId));
+  return `<div class="view">
+    <div class="view-head"><h1>Templates</h1><p>The reusable pieces for videos, with a looping demo of each.</p></div>
+    ${tplBanner()}
+    <div class="gl-tools">
+      <div class="search">${ICON.search}<label class="sr" for="tq">Search the templates</label><input id="tq" type="search" placeholder="Search, e.g. pop-out, item labels or your own words" value="${esc(state.tQuery)}" autocomplete="off"></div>
+      <div class="filters" role="group" aria-label="Filter">${T_KINDS.map(([k, l]) => `<button type="button" data-tkind="${k}" aria-pressed="${state.tKind === k}">${l}</button>`).join("")}</div>
+      <div class="filters" role="group" aria-label="Elements on screen"><span class="filters-label">On screen:</span>${T_ELEMS.map(([n, l]) => `<button type="button" data-telem="${n}" aria-pressed="${!!state.tElems[n]}">${l}</button>`).join("")}</div>
+    </div>
+    <div class="tpl-grid" id="tpl-grid"></div>
+  </div>`;
+}
+function renderTplGrid() {
+  const el = $("#tpl-grid"); if (!el) return;
+  const all = DATA.templates || [], q = state.tQuery.trim().toLowerCase(), wantE = Object.keys(state.tElems).filter((n) => state.tElems[n]).map(Number);
+  const rows = all.filter((t) => (state.tKind === "All" || t.kind === state.tKind) &&
+    (!wantE.length || wantE.some((n) => tplBuckets(t).has(n))) && (!q || tplMatches(t, q)));
+  el.innerHTML = rows.length ? rows.map(tplCard).join("")
+    : `<div class="card empty"><b>${all.length ? "No match" : "No templates in this feed yet"}</b>${all.length ? `Nothing matches${q ? ` “${esc(state.tQuery)}”` : " those filters"}. Try a shorter word or clear the filters.` : "The page fills in when the feed carries dashboard/templates.toml."}</div>`;
+  observeDemos();
+}
+function renderTemplateDetail(t) {
+  if (!t) return `<div class="view"><div class="view-head"><h1>Templates</h1></div><div class="card empty"><b>That template is not on the menu</b><button class="linkish" type="button" data-go="templates">Back to the menu</button></div></div>`;
+  copyStore = [];
+  const v = tplVariant(t);
+  const byHand = optText(t, v.opts, "by_hand") || [], byScript = optText(t, v.opts, "by_script") || t.by_script;
+  const key = `tpl:${t.id}:script:${v.key}`;
+  const idx = copyStore.push(byScript) - 1;
+  const done = session.copied[key] === byScript;
+  const d = t.demo || {};
+  const repo = (p) => `<a href="${esc(REPO_BLOB + p.split("/").map(encodeURIComponent).join("/"))}" target="_blank" rel="noopener" class="mono">${esc(p)}</a>`;
+  const rel = (t.related || []).map(tplById).filter(Boolean);
+  return `<div class="view tpl-detail">
+    <div class="hub-head"><button class="linkish back" type="button" data-goback="templates">‹ Back to templates</button><div><div class="eyebrow">${esc(T_KIND_NAME[t.kind] || t.kind)}</div><h1>${esc(t.name)}</h1></div></div>
+    ${tplBanner()}
+    ${varHtml(t)}
+    ${demoHtml(t, true)}
+    <div class="tpl-chips"><span class="chip" data-s="${esc(t.status)}">${esc(T_STATUS[t.status] || t.status)}</span>${t.format ? `<span class="chip">${esc(t.format)}</span>` : ""}<span class="chip">${esc(String(optElements(t, v.opts)))} on screen</span></div>
+    <p style="margin:0">${esc(t.purpose)}</p>
+    ${t.status_note ? `<p class="muted small" style="margin:0">${esc(t.status_note)}</p>` : ""}
+    ${mineHtml(t, true)}
+    <div class="tpl-sec"><h2>How to use it, by hand</h2><ol>${byHand.map((x) => `<li>${esc(x)}</li>`).join("")}</ol></div>
+    <div class="tpl-sec"><h2>How to use it, by script</h2><div class="tpl-code"><code>${esc(byScript)}</code><button class="btn secondary" type="button" data-copy="${idx}" data-ckey="${esc(key)}" aria-label="Copy the command for ${esc(t.name)}">${done ? "Copied ✓" : "Copy"}</button></div></div>
+    ${(t.props || []).length ? `<div class="tpl-sec"><h2>Props that matter</h2><table class="tpl-props"><tbody>${t.props.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.note)}${p.default ? ` <span class="muted">(default ${esc(p.default)})</span>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <div class="tpl-sec"><h2>Where it lives</h2>
+      <span class="small">Id: <span class="mono">${esc(t.id)}</span></span>
+      ${t.source.map((p) => (t.source_note ? `<span class="mono">${esc(p)}</span>` : repo(p))).join("")}
+      ${t.source_note ? `<span class="muted small">Not on main: ${esc(t.source_note)}</span>` : ""}
+      ${t.docs ? `<span class="small">Docs: ${repo(t.docs)}</span>` : ""}
+      ${d.master ? `<span class="small">Full-quality file on the SSD: <span class="mono">${esc(d.master)}</span></span>` : ""}
+    </div>
+    ${rel.length ? `<div class="tpl-sec"><h2>Related</h2><div class="tpl-chips">${rel.map((r) => `<button class="btn quiet" type="button" data-go="templates/${esc(r.id)}">${esc(r.name)}</button>`).join("")}</div></div>` : ""}
+  </div>`;
+}
+
+/* ---------- Review hub (#129): Review, IG Teasers, Article, Package ----------
+   reviews[].hub in the feed (dashboard/SCHEMA.md). Small values come in the feed; large bodies (the article, each
+   round's handoff block, each round-flow SVG) are files in the same gist, fetched when the tab or round opens. */
+const HUB_TABS = [{ id: "talk", label: "Talk Sheet" }, { id: "review", label: "Review" }, { id: "teasers", label: "IG Teasers" }, { id: "article", label: "Article" }, { id: "package", label: "Package" }];
+const hubFiles = {};                         // gist file name -> { s: loading | ok | error, text, blob, at }
+const session = { copied: {}, checked: {} }; // this page load only: what BJ already copied and ticked
+let copyStore = [];                          // text behind each Copy button of the last render
+const hubUrl = (name) => (isSet(FEED_URL) ? FEED_URL.replace(/[^/]*$/, "") + encodeURIComponent(name) : null);
+
+function wantFile(name) {
+  if (!name) return null;
+  const url = hubUrl(name);
+  if (!url) return { s: "off" };
+  const f = hubFiles[name];
+  if (f && (f.s === "loading" || f.at === DATA.generated_at)) return f;
+  hubFiles[name] = { s: "loading", text: f && f.text, blob: f && f.blob, at: DATA.generated_at };
+  fetchFile(name, url, DATA.generated_at);
+  return hubFiles[name];
+}
+async function fetchFile(name, url, at) {
+  const prev = hubFiles[name];
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 20000);
+    const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error("http " + r.status);
+    const text = await r.text();
+    let blob = null;
+    if (/\.svg$/i.test(name)) {
+      if (prev && prev.blob) URL.revokeObjectURL(prev.blob);
+      blob = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+    }
+    hubFiles[name] = { s: "ok", text, blob, at };
+  } catch (_) {
+    hubFiles[name] = { s: "error", text: prev && prev.text, blob: prev && prev.blob, at };
+  }
+  if (state.view === "hub") render();
+}
+function fileNote(f, name) {
+  if (f.s === "off") return `<p class="review-note">This copy of the page has no gist address, so it cannot fetch ${esc(name)}. Open the published Studio.</p>`;
+  if (f.s === "loading" && !f.text) return `<p class="review-note" role="status">Loading ${esc(name)}…</p>`;
+  if (f.s === "error") return `<p class="review-note">Couldn’t fetch ${esc(name)}. <button class="linkish" type="button" data-hubretry="${esc(name)}">Try again</button></p>`;
+  return "";
+}
+
+/* ---------- markdown to HTML (headings, lists, quotes, code, tables, links, images); everything is escaped first ---------- */
+function mdInline(s) {
+  const stash = [];
+  const keep = (h) => "\u0000" + (stash.push(h) - 1) + "\u0000";
+  s = s.replace(/`([^`]+)`/g, (_, c) => keep("<code>" + esc(c) + "</code>"));
+  s = s.replace(/\\([\\`*_{}\[\]()#+\-.!$|<>~])/g, (_, c) => keep(esc(c)));
+  s = esc(s);
+  s = s.replace(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g, (_, a, u) => keep(`<img src="${u}" alt="${a}" loading="lazy">`));
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, t, u) => keep(`<a href="${u}" target="_blank" rel="noopener">${t}</a>`));
+  s = s.replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+?)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, "$1<em>$2</em>").replace(/(^|[^_\w])_([^_\s][^_]*?)_(?!\w)/g, "$1<em>$2</em>");
+  for (let k = 0; k < 3 && /\u0000\d+\u0000/.test(s); k++) s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[+i]);
+  return s;
+}
+function mdToHtml(md) {
+  const L = String(md || "").replace(/\r/g, "").split("\n");
+  const out = [];
+  const LI = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+  const startsBlock = (l) => /^(#{1,6}\s|```|>|\s*([-*+]|\d+[.)])\s|(-{3,}|\*{3,})\s*$)/.test(l) || /^\s*\|.*\|\s*$/.test(l);
+  let i = 0;
+  while (i < L.length) {
+    const ln = L[i];
+    if (!ln.trim()) { i++; continue; }
+    if (/^```/.test(ln)) {
+      const code = []; i++;
+      while (i < L.length && !/^```/.test(L[i])) code.push(L[i++]);
+      i++;
+      out.push(`<pre><code>${esc(code.join("\n"))}</code></pre>`);
+      continue;
+    }
+    const h = ln.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/);
+    if (h) { const n = Math.min(h[1].length + 1, 6); out.push(`<h${n}>${mdInline(h[2])}</h${n}>`); i++; continue; }
+    if (/^(-{3,}|\*{3,})\s*$/.test(ln)) { out.push("<hr>"); i++; continue; }
+    if (/^>/.test(ln)) {
+      const q = [];
+      while (i < L.length && /^>/.test(L[i])) q.push(L[i++].replace(/^>\s?/, ""));
+      out.push(`<blockquote>${mdToHtml(q.join("\n"))}</blockquote>`);
+      continue;
+    }
+    if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}[\s|:-]*$/.test(L[i + 1])) {
+      const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => mdInline(c.trim()));
+      const head = cells(ln); i += 2;
+      const rows = [];
+      while (i < L.length && /^\s*\|.*\|\s*$/.test(L[i])) rows.push(cells(L[i++]));
+      out.push(`<div class="tbl"><table><thead><tr>${head.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+    if (LI.test(ln)) {
+      const stack = []; // open lists: { tag, indent }
+      let html = "";
+      while (i < L.length && LI.test(L[i])) {
+        const m = L[i].match(LI);
+        const indent = m[1].replace(/\t/g, "    ").length;
+        const tag = /^\d/.test(m[2]) ? "ol" : "ul";
+        while (stack.length && indent < stack[stack.length - 1].indent) { html += `</li></${stack.pop().tag}>`; }
+        if (stack.length && indent === stack[stack.length - 1].indent) html += "</li>";
+        else if (!stack.length || indent > stack[stack.length - 1].indent) { stack.push({ tag, indent }); html += `<${tag}>`; }
+        html += `<li>${mdInline(m[3])}`;
+        i++;
+      }
+      while (stack.length) html += `</li></${stack.pop().tag}>`;
+      out.push(html);
+      continue;
+    }
+    const p = [ln.trim()]; i++;
+    while (i < L.length && L[i].trim() && !startsBlock(L[i])) p.push(L[i++].trim());
+    out.push(`<p>${mdInline(p.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+
+/* ---------- copy ---------- */
+function legacyCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", "");
+  ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  ta.remove();
+  return ok;
+}
+async function copyText(text) {
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (_) {}
+  return legacyCopy(text);
+}
+async function copyValue(idx, key) {
+  const text = copyStore[idx];
+  if (text === undefined) return;
+  if (await copyText(text)) {
+    session.copied[key] = text; // "copied" holds only while the value is the one that was copied
+    toast("Copied");
+    render();
+    const b = document.querySelector(`[data-ckey="${key}"]`);
+    if (b) b.focus({ preventScroll: true });
+  } else toast("Couldn’t copy. Press and hold the text to copy it.");
+}
+
+/* ---------- tabs ---------- */
+const hubReview = () => DATA.reviews.find((r) => r.id === state.hub.id);
+const fmtLen = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+function roundCard(r, hub) {
+  const open = !!state.hubRounds[r.n];
+  const m = r.markers;
+  const mk = m
+    ? `<div class="mk" role="img" aria-label="Markers BJ left when the round began: ${m.white} white, ${m.green} green, ${m.red} red, ${m.yellow} yellow"><span class="w">White <b>${m.white}</b></span><span class="g">Green <b>${m.green}</b></span><span class="r">Red <b>${m.red}</b></span><span class="y">Yellow <b>${m.yellow}</b></span></div><div class="small muted">Markers on ${esc(r.from || "the timeline")} when the round began${m.other ? ` (${m.other} of another colour not shown)` : ""}.</div>`
+    : `<div class="small muted">No marker counts for this round: it has no inventory.json in the edit folder.</div>`;
+  const ent = r.entries ? `<div class="small muted">${r.entries.total} work-order entries: ${Object.entries(r.entries.groups).map(([g, n]) => `${esc(g)} ${n}`).join(", ")}.</div>` : "";
+  const flowF = r.flow_svg ? wantFile(r.flow_svg) : null;
+  const flow = flowF && flowF.blob ? `<img class="flow" src="${flowF.blob}" alt="Round ${r.n} flow diagram">` : flowF ? fileNote(flowF, r.flow_svg) : "";
+  let notes = "";
+  if (r.handoff_file) {
+    const f = open ? wantFile(r.handoff_file) : null;
+    notes = `<button class="linkish" type="button" data-hubround="${r.n}" aria-expanded="${open}">${open ? "Hide the handoff notes" : "Read the handoff notes"}</button>` +
+      (open && f ? (f.text ? `<div class="md">${mdToHtml(f.text)}</div>` : "") + fileNote(f, r.handoff_file) : "");
+  } else notes = `<div class="small muted">No handoff block yet: the edit session writes one when the round is done.</div>`;
+  return `<article class="card round" aria-label="Round ${r.n}">
+    <div class="round-top"><h3>Round ${r.n}</h3><span class="mono">${esc(r.from || "?")} → ${esc(r.to || "…")}</span>${r.date ? `<span class="chip">${esc(fmtShort(r.date))}</span>` : ""}${r.status === "open" ? `<span class="chip">Open</span>` : ""}</div>
+    <p class="round-head">${esc(r.headline)}</p>${mk}${ent}${flow}${notes}
+  </article>`;
+}
+function hubReviewTab(rev, hub) {
+  if (!hub.rounds.length) return `<div class="card empty"><b>No rounds to show</b>${hub.edit_folder ? "The edit handoff has no round heading yet." : "This review has no edit folder yet."}</div>`;
+  const strip = hub.versions.length ? `<div><div class="eyebrow">Timeline versions</div><ol class="vstrip" aria-label="Timeline versions">${hub.versions.map((v) => `<li ${v === hub.current_version ? 'aria-current="true"' : ""}>${esc(v)}</li>`).join("")}</ol></div>` : "";
+  return strip + hub.rounds.slice().reverse().map((r) => roundCard(r, hub)).join("");
+}
+function hubTeasersTab(rev, hub) {
+  if (!hub.teasers.length) return `<div class="card empty"><b>No IG teasers to show</b>${hub.edit_folder ? "The edit handoff has no teaser block yet." : "This review has no edit folder yet."}</div>`;
+  return hub.teasers.map((t) => {
+    let srt = "";
+    if (t.srt_path) { const idx = copyStore.push(t.srt_path) - 1; const key = `${rev.id}:teaser${t.n}:srt`; srt = `<dt>Subtitles</dt><dd>${esc(t.srt)} <button class="linkish" type="button" data-copy="${idx}" data-ckey="${esc(key)}">${session.copied[key] === t.srt_path ? "Path copied ✓" : "Copy path"}</button></dd>`; }
+    return `<article class="card tz" aria-label="IG Teaser ${t.n}">
+      <div class="tz-top"><h3>IG Teaser ${t.n}</h3><span class="chip">${esc(t.status[0].toUpperCase() + t.status.slice(1))}</span></div>
+      <div>${esc(t.headline)}</div>
+      <dl><dt>Timeline</dt><dd>${esc(t.timeline)}</dd><dt>Length</dt><dd>${esc(fmtLen(t.seconds))}</dd><dt>Render</dt><dd>${t.render ? esc(t.render) : "<span class=\"muted\">No render file is recorded in the handoff.</span>"}</dd>${srt}</dl>
+      ${t.note ? `<p class="review-note" style="margin:0">${esc(t.note)}</p>` : ""}
+    </article>`;
+  }).join("");
+}
+function hubTalkTab(rev, hub) {
+  const t = hub.talk_sheet;
+  if (!t) return `<div class="card empty"><b>No Talk Sheet in the feed</b>It is shown while the review is at the talk-sheet or record stage, once the script-writer has made TALK-SHEET.md. After that, read it in the review folder in the repo.</div>`;
+  return `<div class="card"><div class="art-meta"><span class="chip">${t.words} words</span></div>
+      <div class="small muted">From ${esc(t.file)} in the review folder. Shown here for the reviews that are at the talk-sheet or record stage; later ones read it in the repo.</div></div>
+    <article class="md card" aria-label="Talk Sheet">${mdToHtml(t.text)}</article>`;
+}
+function hubArticleTab(rev, hub) {
+  const a = hub.article;
+  if (!a) return `<div class="card empty"><b>No article yet</b>The review folder has no ARTICLE.md or ARTICLE-DRAFT.md.</div>`;
+  const f = wantFile(a.body_file);
+  const sc = a.scores || {};
+  const scores = Object.keys(sc).map((k) => `<span class="chip">${esc(k[0].toUpperCase() + k.slice(1))} <b>${esc(sc[k])}</b></span>`).join("");
+  return `<div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <div class="art-meta"><span class="chip">${esc(a.phase === "checkpoint" ? "Draft, waiting on your checkpoint" : a.phase[0].toUpperCase() + a.phase.slice(1))}</span><span class="chip">${a.words} words</span>${scores}</div>
+      ${a.rubric ? `<div class="small muted">Script rubric: ${esc(a.rubric)}</div>` : ""}
+      <div class="small muted">From ${esc(a.file)}${a.review_file ? ` and ${esc(a.review_file)}` : ""} in the review folder. Rendered here from the gist; no preview deploy.</div>
+    </div>
+    ${f.text ? `<article class="md card" aria-label="Article">${mdToHtml(f.text)}</article>` : ""}${fileNote(f, a.body_file)}`;
+}
+
+/* ---------- Package: YouTube Studio's own field order ---------- */
+const PK_STATE = { ready: "Ready", estimate: "Estimate", "needs-bj": "Needs BJ" };
+function pkValue(rid, f, v, i, shared) {
+  const key = `${rid}:${f.id}:${i}`;
+  const label = v.label ? `<div class="pk-label">${esc(v.label)}</div>` : "";
+  const why = !shared && v.state !== "ready" && v.reason ? `<div class="pk-reason"><b>${PK_STATE[v.state]}:</b> ${esc(v.reason)}</div>` : "";
+  if (v.copy) {
+    const idx = copyStore.push(v.text) - 1;
+    const done = session.copied[key] === v.text;
+    return `<div class="pk-val">${label}<div class="pk-row"><div class="pk-text ${esc(v.kind)}${v.text.length > 500 ? " long" : ""}">${esc(v.text)}</div><button class="btn secondary pk-copy" type="button" data-copy="${idx}" data-ckey="${esc(key)}" data-done="${done}" aria-label="Copy ${esc(v.label || f.label)}">${done ? "Copied ✓" : "Copy"}</button></div>${why}</div>`;
+  }
+  if (v.state !== "ready") return `<div class="pk-val">${label}<div class="pk-plain">${esc(v.text)}</div>${why}</div>`;
+  const on = !!session.checked[key];
+  return `<div class="pk-val">${label}<button class="pk-check" type="button" data-check="${esc(key)}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? ICON.check : ""}</span><span>${esc(v.text)}</span></button></div>`;
+}
+function pkField(rid, f) {
+  // One reason shared by every amber value of a field (the three titles of a draft) is shown once, at the field.
+  const amber = f.values.filter((v) => v.state !== "ready" && v.reason);
+  const shared = amber.length > 1 && amber.every((v) => v.reason === amber[0].reason);
+  const vals = f.values.map((v, i) => pkValue(rid, f, v, i, shared)).join("");
+  const own = amber.length > 0 && !shared;
+  const reason = f.state !== "ready" && f.reason && !own ? `<div class="pk-reason"><b>${PK_STATE[f.state]}:</b> ${esc(f.reason)}</div>` : "";
+  const badge = `<span class="pk-state" data-s="${esc(f.state)}">${f.state === "ready" ? ICON.check : ""}${PK_STATE[f.state]}</span>`;
+  return `<article class="card pk" data-s="${esc(f.state)}" id="pk-${esc(f.id)}"><div class="pk-top"><h3>${esc(f.label)}</h3>${badge}</div>${reason}${vals}<div class="pk-src">From: ${esc(f.source)}</div></article>`;
+}
+function packageText(rev) {
+  const pk = rev.hub.package;
+  const out = [`${rev.name}: YouTube package (PACKAGE.md status: ${pk.status})`, ""];
+  for (const f of pk.fields) {
+    out.push(f.label.toUpperCase() + (f.state !== "ready" ? `  [${PK_STATE[f.state]}${f.reason ? ": " + f.reason : ""}]` : ""));
+    for (const v of f.values) {
+      out.push((v.label ? v.label + ": " : "") + (v.text.includes("\n") ? "\n" + v.text : v.text) + (v.state !== "ready" ? `  [${PK_STATE[v.state]}${v.reason ? ": " + v.reason : ""}]` : ""));
+    }
+    out.push("");
+  }
+  return out.join("\n").trim() + "\n";
+}
+function hubPackageTab(rev, hub) {
+  const pk = hub.package;
+  if (!pk) return `<div class="card empty"><b>No package yet</b>The review folder has no PACKAGE.md. The Packager writes it after the edit.</div>`;
+  const idx = copyStore.push(packageText(rev)) - 1;
+  const key = `${rev.id}:all`;
+  const done = session.copied[key] === copyStore[idx];
+  const c = pk.counts || {};
+  return `<div class="card pk-bar"><div><b>${c.ready || 0} ready</b> · ${c.estimate || 0} estimate · ${c["needs-bj"] || 0} need BJ<div class="small muted">In YouTube Studio's order. Tap Copy, paste, move down the page. Amber means check it first.</div></div>
+      <button class="btn" type="button" data-copy="${idx}" data-ckey="${esc(key)}" data-done="${done}">${done ? "Copied all ✓" : "Copy all as text"}</button></div>` +
+    pk.fields.map((f) => pkField(rev.id, f)).join("");
+}
+
+function renderHub() {
+  if (load.state !== "ok") return `<div class="view"><div class="view-head"><h1>Review hub</h1></div>${loadingCard()}</div>`;
+  const rev = hubReview();
+  if (!rev || !rev.hub) {
+    return `<div class="view"><div class="view-head"><h1>Review hub</h1></div><div class="card empty"><b>${rev ? "A paused review has no hub" : "That review is not in flight any more"}</b><button class="linkish" type="button" data-go="now">Back to Now</button></div></div>`;
+  }
+  const hub = rev.hub;
+  const tab = HUB_TABS.some((t) => t.id === state.hub.tab) ? state.hub.tab : hub.talk_sheet ? "talk" : "review";
+  copyStore = [];
+  const body = { talk: hubTalkTab, review: hubReviewTab, teasers: hubTeasersTab, article: hubArticleTab, package: hubPackageTab }[tab](rev, hub);
+  const amber = hub.package ? (hub.package.counts["needs-bj"] || 0) : 0;
+  const tabs = HUB_TABS.map((t) => `<button type="button" role="tab" id="hubtab-${t.id}" aria-selected="${t.id === tab}" aria-controls="hubpanel" data-hubtab="${t.id}">${esc(t.label)}${t.id === "package" && amber ? `<span class="count" aria-label="${amber} need BJ">${amber}</span>` : ""}</button>`).join("");
+  return `<div class="view hub">
+    <div class="hub-head"><button class="linkish back" type="button" data-go="now">‹ Now</button><div><div class="eyebrow">Review hub</div><h1>${esc(rev.name)}</h1></div></div>
+    ${hub.notes.map((t) => `<p class="review-note" style="margin:0">${esc(t)}</p>`).join("")}
+    <div class="hub-tabs" role="tablist" aria-label="Review hub">${tabs}</div>
+    <div class="hub-body" id="hubpanel" role="tabpanel" aria-labelledby="hubtab-${tab}">${body}</div>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+function footHtml() {
+  const notes = DATA.notes || [];
+  return `<div class="foot"><span>Live · built by tools/studio_feed.py${DATA.commit ? ` at ${esc(DATA.commit)}` : ""}</span></div>
+    ${notes.length ? `<details class="feed-notes"><summary>Not live yet (${notes.length})</summary><ul>${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}`;
+}
+let tplSig = null;
+function render(passive) {
+  renderNav();
+  renderAsOf();
+  const m = $("#main");
+  // The 60 s poll re-renders everything; on the Templates menu that would restart every looping demo, so an unchanged view stays.
+  const sig = state.view === "templates" ? tplSigNow() : null;
+  if (sig && sig === tplSig && m.firstElementChild) return;
+  if (sig && passive && state.view === "templates" && editorsOpen()) { tplDeferred = true; patchClosedCards(); return; }
+  tplSig = sig;
+  m.innerHTML = { now: renderNow, timeline: renderTimeline, proposals: renderProposals, team: renderTeam, chat: renderChat, glossary: renderGlossary, templates: renderTemplates, hub: renderHub }[state.view]() + footHtml();
+  if (state.view === "glossary") renderTerms();
+  if (state.view === "templates" && !state.tId) renderTplGrid();
+  if (!(state.view === "templates" && !state.tId) && demoObs) { demoObs.disconnect(); demoObs = null; demoVisible = []; }
+}
+function go(view, opts = {}) {
+  let hash = view;
+  if (/^review\//.test(view)) { // the hub: review/<id>/<tab>
+    const [, id, tab] = view.split("/");
+    const rid = decodeURIComponent(id || "");
+    // no tab in the link: renderHub picks Talk Sheet when the review has one, else Review (the feed may not be loaded yet)
+    state.hub = { id: rid, tab: HUB_TABS.some((t) => t.id === tab) ? tab : null };
+    view = "hub";
+    hash = `review/${encodeURIComponent(state.hub.id)}` + (state.hub.tab ? `/${state.hub.tab}` : "");
+  } else if (/^templates(\/|\?|$)/.test(view)) { // templates, templates/<id>, optional ?demos=<base> and v=<id>:<variant> kept in the hash
+    const qi = view.indexOf("?");
+    const path = qi < 0 ? view : view.slice(0, qi);
+    const q = new URLSearchParams(qi < 0 ? "" : view.slice(qi + 1));
+    const id = decodeURIComponent(path.split("/")[1] || "");
+    state.tId = id || null;
+    view = "templates";
+    if (q.has("v")) state.tSel = parseV(q.get("v"));
+    else if (opts.history) state.tSel = {}; // Back/Forward to an entry without v= means the defaults
+    const demos = q.has("demos") ? q.get("demos") : hashQuery().get("demos");
+    hash = "templates" + (id ? "/" + encodeURIComponent(id) : "") + tplQuery(demos);
+  } else if (!VIEWS.some((v) => v.id === view)) { view = "now"; hash = "now"; }
+  if (view !== "templates") state.tId = null;
+  state.view = view;
+  // Every move to another view is a history entry, so Back and Forward work. Boot and history moves replace instead.
+  if (location.hash.slice(1) !== hash) {
+    if (opts.replace) history.replaceState(history.state, "", "#" + hash);
+    else {
+      try { history.replaceState({ ...(history.state || {}), y: window.scrollY }, ""); } catch (_) {} // remember where this entry was scrolled to
+      history.pushState({ from: lastHash }, "", "#" + hash); // from: the entry we left, so "Back to templates" can use history.back()
+    }
+  }
+  lastHash = location.hash.slice(1);
+  render();
+  hideTip();
+  if (opts.scroll) { const el = document.getElementById(opts.scroll); if (el) el.scrollIntoView({ block: "start" }); }
+  else window.scrollTo(0, opts.restore || 0);
+}
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(text, undo) {
+  const t = $("#toast");
+  t.innerHTML = `<span>${esc(text)}</span>${undo ? '<button type="button" id="toast-undo">Undo</button>' : ""}`;
+  t.hidden = false;
+  if (undo) $("#toast-undo").onclick = () => { undo(); t.hidden = true; };
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+}
+
+/* ---------- role sheet + tooltip ---------- */
+let lastFocus = null;
+function openRole(id) {
+  const r = roleById[id];
+  if (!r) return;
+  const parent = r.parent ? (roleById[r.parent]?.title || r.parent) : "BJ";
+  lastFocus = document.activeElement;
+  const sh = $("#sheet");
+  const brief = r.brief ? `<a class="btn secondary" href="${esc(REPO_BLOB + r.brief.split("/").map(encodeURIComponent).join("/"))}" target="_blank" rel="noopener">Read the full brief</a>` : "";
+  sh.innerHTML = `<div class="grab"></div><div class="sheet-body">
+    <div class="sheet-top"><div><div class="eyebrow">${esc(r.group === "top" ? "In charge" : r.group === "staff" ? "Works with the EP" : r.group)}</div><h2 id="sheet-title">${esc(r.title)}</h2></div><button class="icon-btn" type="button" data-close aria-label="Close">✕</button></div>
+    ${statusMark(r.s, `${ST_LABEL[r.s]} · ${r.note}`)}
+    <p style="margin:0">${esc(r.desc)}</p>
+    <dl class="facts"><dt>Model</dt><dd>${esc(r.tier)}${r.effort && r.effort !== "—" ? ` · ${esc(r.effort)} effort` : ""}</dd><dt>Reports to</dt><dd>${esc(parent)}</dd><dt>Name</dt><dd>${esc(r.crew || "Not picked yet")}</dd>${r.last_run ? `<dt>Last run</dt><dd>${esc(fmtStamp(r.last_run))}</dd>` : ""}</dl>
+    ${brief}
+  </div>`;
+  sh.hidden = false; $("#scrim").hidden = false;
+  $("[data-close]", sh).focus();
+}
+function closeSheet() {
+  $("#sheet").hidden = true; $("#scrim").hidden = true;
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+const tip = $("#tip");
+function hideTip() { tip.hidden = true; }
+function showTip(el) {
+  const r = roleById[el.dataset.role];
+  if (!r || el.classList.contains("linkish")) return;
+  tip.innerHTML = `<b>${esc(r.title)}${r.crew ? ` · ${esc(r.crew)}` : ""}</b>${esc(r.desc)}`;
+  tip.hidden = false;
+  const b = el.getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = Math.min(Math.max(8, b.left), window.innerWidth - w - 8);
+  let y = b.bottom + 8;
+  if (y + h > window.innerHeight - 8) y = b.top - h - 8;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function showNavTip(el) {
+  const text = el.dataset.navtip;
+  if (!text || !el.closest(".rail.mini")) return hideTip();
+  tip.innerHTML = `<b>${esc(text)}</b>`;
+  tip.hidden = false;
+  const b = el.getBoundingClientRect();
+  const h = tip.offsetHeight;
+  tip.style.left = (b.right + 10) + "px";
+  tip.style.top = Math.max(8, b.top + b.height / 2 - h / 2) + "px";
+}
+document.addEventListener("pointerover", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const nav = e.target.closest(".rail [data-navtip]");
+  if (nav) return showNavTip(nav);
+  const el = e.target.closest("[data-role]");
+  if (el) showTip(el); else hideTip();
+});
+document.addEventListener("focusin", (e) => {
+  const nav = e.target.closest && e.target.closest(".rail [data-navtip]");
+  if (nav && nav.matches(":focus-visible")) showNavTip(nav);
+});
+document.addEventListener("focusout", (e) => { if (e.target.closest && e.target.closest(".rail")) hideTip(); });
+document.addEventListener("scroll", hideTip, { passive: true });
+
+/* ---------- taps: write to the inbox ---------- */
+function writeError(e) {
+  const code = e && e.code;
+  if (code === "invalid_argument" || code === "not_granted") return "This link can view the studio but not answer from it.";
+  if (code === "quota_exceeded") return "The studio inbox is full. Ask the EP to pull it.";
+  return "Couldn’t send that. Check the connection and tap again.";
+}
+/* A tap goes two places: the artifact database (a desktop session's --pull reads it) and a Discord webhook
+   in #producer (the EP on Discord reads it as a message). Either one is enough for the tap to count. */
+const clean = (t, n = 1200) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+function hookText(id, body, withdraw) {
+  const tail = ` (inbox ${id}, feed ${body.feed || "unknown"})`;
+  if (body.kind === "needs-you") {
+    return `🖥️ **Studio:** Needs-you ${body.target}: ` + (withdraw ? "BJ withdrew the answer" : `BJ answered "${clean(body.answer)}"`) + tail;
+  }
+  return `🖥️ **Studio:** Proposal ${body.target}: ` + (withdraw ? "withdrawn" : body.decision + (body.note ? ": " + clean(body.note) : "")) + tail;
+}
+async function postHook(id, body, withdraw) {
+  if (!isSet(WEBHOOK_URL)) return null; // not configured: the database write is the whole tap
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(WEBHOOK_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+      body: JSON.stringify({ content: hookText(id, body, withdraw), allowed_mentions: { parse: [] } })
+    });
+    clearTimeout(t);
+    return r.ok;
+  } catch (_) { return false; }
+}
+/* #108 step 2: the Start / Restart EP button. It posts !restart through the same webhook; the keeper on the Mac
+   (tools/ep_keeper.sh) obeys !restart from this webhook's id and answers in #producer within about a minute.
+   The EP itself ignores lines starting with "!". Two taps (a confirm) and a two-minute cool-down. */
+const EP_COOLDOWN_MS = 120000;
+const EP_TEXT = "!restart (🖥️ Studio: Start / Restart EP)";
+async function postRestart() {
+  if (!isSet(WEBHOOK_URL)) return null;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(WEBHOOK_URL, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: ctl.signal,
+      body: JSON.stringify({ content: EP_TEXT, allowed_mentions: { parse: [] } })
+    });
+    clearTimeout(t);
+    return r.ok;
+  } catch (_) { return false; }
+}
+function epCooling(now) { return state.epSentAt !== null && (now ?? Date.now()) - state.epSentAt < EP_COOLDOWN_MS; }
+async function restartEp() {
+  if (state.epBusy || epCooling()) return;
+  if (!state.epConfirm) { state.epConfirm = true; render(); return; }
+  state.epConfirm = false; state.epBusy = true; render();
+  const ok = await postRestart();
+  state.epBusy = false;
+  if (ok) { state.epSentAt = Date.now(); toast("Sent. The keeper restarts the EP within a minute and answers in #producer."); setTimeout(render, EP_COOLDOWN_MS + 500); }
+  else if (ok === null) toast("The Discord webhook isn’t set up on this page, so it can’t reach the keeper. Post !restart in #producer.");
+  else toast("Discord didn’t get it. Tap again, or post !restart in #producer.");
+  render();
+}
+function epCard() {
+  const head = `<div class="section-head"><h2 id="h-ep">The EP on Discord</h2></div>`;
+  if (!isSet(WEBHOOK_URL)) {
+    return `<div class="card">${head}<p class="small muted" style="margin:0">To restart it, post <b>!restart</b> in #producer. (The restart button needs the Studio’s Discord webhook; see the dashboard README.)</p></div>`;
+  }
+  let body;
+  if (state.epBusy) body = `<button class="btn secondary" type="button" disabled>Sending…</button>`;
+  else if (epCooling()) body = `<p class="small muted" style="margin:0">Restart sent at ${esc(new Date(state.epSentAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}. Watch #producer for the keeper’s answer.</p>`;
+  else if (state.epConfirm) body = `<p class="small" style="margin:0 0 8px">If the keeper is paused, this unpauses it too.</p><div class="free"><button class="btn" type="button" data-eprestart>Restart now</button><button class="btn quiet" type="button" data-epcancel>Cancel</button></div>`;
+  else body = `<button class="btn secondary" type="button" data-eprestart>Restart the EP</button>`;
+  return `<div class="card">${head}
+    <p class="small muted" style="margin:0 0 10px">Not answering, or stuck “typing”? This starts it if it’s down and restarts it if it’s up. It catches up on what you sent.</p>
+    ${body}</div>`;
+}
+function hookNote(id) {
+  return state.hookFail[id] ? `<span class="small muted">Discord didn’t get this. <button class="linkish" type="button" data-hookretry="${esc(id)}">Send to Discord again</button></span> ` : "";
+}
+async function retryHook(id) {
+  if (!inbox[id]) return;
+  const ok = await postHook(id, inbox[id]);
+  if (ok) { delete state.hookFail[id]; state.hookSent[id] = true; toast("Sent to Discord"); } else toast("Discord still didn’t get it.");
+  render();
+}
+async function putInbox(id, body, okText, undoFn) {
+  if (!db && !isSet(WEBHOOK_URL)) { toast("Answers need the Claude app, signed in."); return; }
+  state.pending[id] = true;
+  inbox[id] = body; // show it right away; the snapshot confirms it
+  render();
+  let dbOk = false, dbErr = null; // no database here means only the webhook can take the tap
+  if (db) {
+    try { await db.collection("inbox").doc(id).set(body); dbOk = true; } catch (e) { dbErr = e; }
+  }
+  const hook = await postHook(id, body);   // null when no webhook is set
+  const sent = hook === true;
+  if (hook === false) state.hookFail[id] = true; else delete state.hookFail[id];
+  if (sent) state.hookSent[id] = true;
+  if (!dbOk && !sent) { // nothing took it
+    delete inbox[id];
+    delete state.hookFail[id]; // the card is back to its buttons: tapping again is the retry
+    toast(hook === false ? "Couldn’t send that. Check the connection and tap again." : writeError(dbErr));
+  } else {
+    toast(hook === false ? okText + ". Discord didn’t get it; the database has it." : okText, undoFn);
+  }
+  delete state.pending[id];
+  render();
+}
+async function dropInbox(id) {
+  if (!db && !isSet(WEBHOOK_URL)) return;
+  const before = inbox[id];
+  delete inbox[id];
+  render();
+  if (before && state.hookSent[id]) { // tell the EP on Discord the tap was withdrawn
+    delete state.hookSent[id];
+    if (await postHook(id, before, true) === false) toast("Undone here, but Discord didn’t get the withdrawal. Tell the EP in #producer.");
+  }
+  delete state.hookFail[id];
+  if (!db) return;
+  try { await db.collection("inbox").doc(id).delete(); }
+  catch (e) { inbox[id] = before; render(); toast(writeError(e)); }
+}
+function answer(id, label) {
+  const n = DATA.needs_you.find((x) => x.id === id);
+  if (!n || answerOf(n)) return;
+  putInbox(nDoc(id), { kind: "needs-you", target: id, answer: label, at: new Date().toISOString(), feed: DATA.generated_at },
+    `Sent: ${label}`, () => dropInbox(nDoc(id)));
+}
+function decide(id, d, note) {
+  const p = DATA.proposals.find((x) => x.id === id);
+  if (!p || decisionOf(p)) return;
+  delete state.changeOpen[id];
+  const body = { kind: "proposal", target: id, decision: d, at: new Date().toISOString(), feed: DATA.generated_at };
+  if (note) body.note = note;
+  putInbox(pDoc(id), body, d === "skip" ? "Skipped" : "Approved", () => dropInbox(pDoc(id)));
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, [data-go]");
+  if (!t) { if (e.target === $("#scrim")) closeSheet(); return; }
+  // A template card is one click target, except its own controls (variant drop-downs, name-and-notes) which never navigate.
+  if (t.classList.contains("tpl-card") && e.target.closest(".tpl-nonav")) return;
+  // Ending a text selection inside a card is not a click on the card.
+  const card = t.closest && t.closest(".tpl-card"), sel = window.getSelection && window.getSelection();
+  if (card && t.dataset.go && sel && !sel.isCollapsed && String(sel).trim() && sel.anchorNode && card.contains(sel.anchorNode)) return;
+  const ds = t.dataset;
+  if (ds.close !== undefined) return closeSheet();
+  if (ds.goback) { // history.back() when the entry before this one is the templates menu, so Back does not pile up entries
+    if (history.state && /^templates(\?|$)/.test(history.state.from || "")) history.back(); else go(ds.goback);
+    return;
+  }
+  if (ds.go) return go(ds.go, { scroll: ds.scroll });
+  if (ds.hub) return go("review/" + encodeURIComponent(ds.hub) + "/review");
+  if (ds.hubtab) return go("review/" + encodeURIComponent(state.hub.id) + "/" + ds.hubtab);
+  if (ds.hubround !== undefined) { state.hubRounds[ds.hubround] = !state.hubRounds[ds.hubround]; render(); return; }
+  if (ds.hubretry) { delete hubFiles[ds.hubretry]; render(); return; }
+  if (ds.copy !== undefined) return copyValue(+ds.copy, ds.ckey);
+  if (ds.check) { session.checked[ds.check] = !session.checked[ds.check]; render(); const b = document.querySelector(`[data-check="${ds.check}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (ds.answer) return answer(ds.answer, ds.label);
+  if (ds.hookretry) return retryHook(ds.hookretry);
+  if (ds.eprestart !== undefined) return restartEp();
+  if (ds.epcancel !== undefined) { state.epConfirm = false; render(); return; }
+  if (ds.undo) return dropInbox(nDoc(ds.undo));
+  if (ds.freeopen) { state.freeOpen[ds.freeopen] = true; render(); const i = document.getElementById("free-" + ds.freeopen); if (i) i.focus(); return; }
+  if (ds.togglestages !== undefined) { state.showStages[ds.togglestages] = !state.showStages[ds.togglestages]; render(); return; }
+  if (ds.pdecide) return decide(ds.pdecide, ds.d);
+  if (ds.popen) { state.changeOpen[ds.popen] = !state.changeOpen[ds.popen]; render(); return; }
+  if (ds.pchange) return decide(ds.pchange, "change", ds.note);
+  if (ds.pundo) return dropInbox(pDoc(ds.pundo));
+  if (ds.team) { state.teamMode = ds.team; render(); return; }
+  if (ds.railtoggle !== undefined) { state.rail = state.rail === "mini" ? "full" : "mini"; try { localStorage.setItem("ics-rail", state.rail); } catch (_) {} hideTip(); renderNav(); $("[data-railtoggle]").focus(); if (state.view === "chat") render(); return; }
+  if (ds.tltab) { state.tlTab = ds.tltab; try { localStorage.setItem("ics-tl-tab", ds.tltab); } catch (_) {} render(); $(`[data-tltab="${ds.tltab}"]`).focus({ preventScroll: true }); return; }
+  if (ds.tlsort !== undefined) { state.tlSort = (state.tlSort || (DATA.timeline || EMPTY.timeline).sort_default) === "oldest" ? "recent" : "oldest"; try { localStorage.setItem("ics-tl-sort", state.tlSort); } catch (_) {} render(); $("[data-tlsort]").focus({ preventScroll: true }); return; }
+  if (ds.chatmode) { state.chatMode = ds.chatmode; try { localStorage.setItem("ics-chat-mode", ds.chatmode); } catch (_) {} render(); return; }
+  if (ds.thread !== undefined) { state.chatMode = "thread"; state.thread = ds.thread || null; if (state.view !== "chat") go("chat"); else { render(); window.scrollTo(0, 0); } return; }
+  if (ds.role) { hideTip(); return openRole(ds.role); }
+  if (ds.ggroup) { state.gGroup = ds.ggroup; render(); return; }
+  if (ds.tkind) { state.tKind = ds.tkind; render(); return; }
+  if (ds.telem) { state.tElems[ds.telem] = !state.tElems[ds.telem]; render(); return; }
+  if (ds.medit) return openEdit(ds.medit);
+  if (ds.mcancel) return closeEdit(ds.mcancel);
+  if (ds.mdiscard) return discardDraft(ds.mdiscard);
+  if (ds.mkeep) return keepMine(ds.mkeep);
+  if (ds.mnewer) return useNewer(ds.mnewer);
+  if (ds.mrestore) return restoreMine(ds.mrestore);
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.dataset.mine) { saveMine(f.dataset.mine); return; }
+  const v = $("input", f).value.trim();
+  if (!v) { $("input", f).focus(); return; }
+  if (f.dataset.free) answer(f.dataset.free, v);
+  if (f.dataset.pfree) decide(f.dataset.pfree, "change", v);
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "gq") { state.gQuery = e.target.value; renderTerms(); }
+  if (e.target.id === "tq") { state.tQuery = e.target.value; tplSig = null; renderTplGrid(); }
+  if (e.target.dataset && e.target.dataset.mdraft) {
+    const f = e.target.closest("form[data-mine]"), d = f && draftOf(f.dataset.mine);
+    if (d) d[e.target.dataset.mdraft] = e.target.value;
+  }
+});
+document.addEventListener("change", (e) => {
+  const s = e.target.closest && e.target.closest("select[data-tvar]");
+  if (s) setVariant(s.dataset.tvar, s.dataset.axis, s.value);
+});
+document.addEventListener("error", (e) => { // a demo that cannot load: say so, never a broken video box
+  const v = e.target;
+  if (v && v.tagName === "VIDEO" && v.classList.contains("demo-video")) { const k = v.dataset.src; if (k && v.hasAttribute("src")) { state.demoFail[k] = true; render(); } }
+}, true);
+document.addEventListener("keydown", (e) => {
+  const f = e.target.closest && e.target.closest("form[data-mine]");
+  if (f) { // Escape closes the form and keeps the draft; Enter in the name saves (the form's own submit); Cmd/Ctrl+Enter in the notes saves
+    if (e.key === "Escape") { e.preventDefault(); closeEdit(f.dataset.mine); return; }
+    if (e.key === "Enter" && e.target.tagName === "TEXTAREA" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveMine(f.dataset.mine); return; }
+  }
+  if (e.key === "Escape" && !$("#sheet").hidden) closeSheet();
+});
+// Back, Forward or an edited link: show what the hash says, put the scroll back where that entry was left.
+window.addEventListener("hashchange", () => {
+  const v = location.hash.slice(1);
+  if (v && v !== lastHash) go(v, { replace: true, history: true, restore: history.state && history.state.y });
+});
+let wasWide = matchMedia("(min-width: 900px)").matches;
+window.addEventListener("resize", () => {
+  const w = matchMedia("(min-width: 900px)").matches;
+  if (w !== wasWide) { wasWide = w; if (state.view === "chat") render(); }
+});
+
+/* ---------- theme ---------- */
+const THEMES = ["system", "light", "dark"];
+let theme = "system";
+try { theme = localStorage.getItem("ics-theme") || "system"; } catch (_) {}
+function applyTheme() {
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  const label = { system: "Auto", light: "Light", dark: "Dark" }[theme];
+  $("#theme-btn").innerHTML = (theme === "dark" ? ICON.moon : theme === "light" ? ICON.sun : ICON.auto) + `<span>${label}</span>`;
+}
+$("#theme-btn").addEventListener("click", () => {
+  theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  try { localStorage.setItem("ics-theme", theme); } catch (_) {}
+  applyTheme();
+});
+
+/* ---------- data: the feed (gist first, database as the fallback) and the inbox ---------- */
+function validFeed(f) {
+  return !!f && typeof f === "object" && typeof f.generated_at === "string" &&
+    ["roles", "needs_you", "reviews", "proposals"].every((k) => Array.isArray(f[k]));
+}
+// Show the gist feed when its last fetch worked, else the database copy. The header reads DATA, so
+// "Updated" is always the time of the feed on screen.
+function applyFeeds(dbEmpty) {
+  // The feed with the later generated_at wins (the gist job may have stopped, or the artifact route is in use).
+  const newer = (a, b) => (a && b ? (asDate(b.generated_at) > asDate(a.generated_at) ? b : a) : a || b);
+  const f = newer(gistFeed, dbFeed);
+  if (f) {
+    feedFrom = f === gistFeed ? "gist" : "database";
+    DATA = { ...EMPTY, ...f };
+    roleById = Object.fromEntries(DATA.roles.map((r) => [r.id, r]));
+    load.state = "ok";
+  } else if (dbEmpty) {
+    DATA = EMPTY; roleById = {}; feedFrom = null; load.state = "none";
+  } else if (dbMode === "off" && (gistTried || !isSet(FEED_URL))) {
+    feedFrom = null; load.state = "off";
+    load.msg = isSet(FEED_URL) ? "Couldn’t load the studio feed. Reload to try again, or open this link in the Claude app." : "Open this link in the Claude app or on claude.ai while signed in.";
+  }
+  render(true);
+}
+function setFeed(doc) {
+  const f = doc && doc.exists ? doc.data() : null;
+  dbFeed = validFeed(f) ? f : null;
+  applyFeeds(!dbFeed && !gistFeed);
+}
+async function pullGist() {
+  if (!isSet(FEED_URL)) return;
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(FEED_URL + (FEED_URL.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error("http " + r.status);
+    const f = await r.json();
+    if (!validFeed(f)) throw new Error("not a studio feed");
+    gistFeed = f; gistStale = false;
+  } catch (_) { gistStale = true; } // keep the last good gist feed; the header says it is stale
+  gistTried = true;
+  applyFeeds(false);
+}
+async function connect() {
+  const timer = setTimeout(() => {
+    if (load.state === "wait") { load.state = "error"; load.msg = "No answer from the studio database yet. It keeps trying; the page fills in when it answers."; render(); }
+  }, 10000);
+  try { db = await claude.use("db"); } catch (_) { db = null; }
+  if (!db) {
+    clearTimeout(timer);
+    mineMode = "local"; loadLocalMine();
+    dbMode = "off";
+    applyFeeds(false);
+    return;
+  }
+  dbMode = "ok";
+  mineMode = "db";
+  db.collection("tplmine").onSnapshot((snap) => {
+    for (const k of Object.keys(mine)) delete mine[k];
+    snap.docs.forEach((d) => { if (d.exists) { const c = cleanMine(d.data()); if (c) mine[d.id] = c; } });
+    mineMode = "db";
+    render(true);
+  }, () => { mineMode = "error"; render(true); });
+  (async () => { // may this viewer write shared data? null (not told) keeps the control; a refused write then says why
+    try { const u = await claude.use("user"); const r = u && typeof u.can === "function" ? await u.can("data.write") : null; if (typeof r === "boolean" && r !== mineCan) { mineCan = r; render(true); } } catch (_) {}
+  })();
+  db.doc("feed/current").onSnapshot((snap) => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    setFeed(snap);
+  }, (e) => {
+    clearTimeout(timer);
+    if (gistFeed || dbFeed) return; // a feed is on screen; keep it
+    load.state = "error"; load.msg = e && e.code === "revoked" ? "Access to the studio data changed. Reload to try again." : "The studio database stopped answering. Reload to try again.";
+    render();
+  });
+  db.collection("inbox").onSnapshot((snap) => {
+    for (const k of Object.keys(inbox)) if (!state.pending[k]) delete inbox[k];
+    snap.docs.forEach((d) => { if (d.exists) inbox[d.id] = d.data(); });
+    render();
+  }, () => {});
+}
+
+/* ---------- boot ---------- */
+try { const rl = localStorage.getItem("ics-rail"); if (rl === "mini" || rl === "full") state.rail = rl; } catch (_) {}
+try { const tt = localStorage.getItem("ics-tl-tab"); if (tt) state.tlTab = tt; const ts = localStorage.getItem("ics-tl-sort"); if (ts === "recent" || ts === "oldest") state.tlSort = ts; } catch (_) {}
+try { const cm = localStorage.getItem("ics-chat-mode"); if (cm === "stream" || cm === "thread") state.chatMode = cm; } catch (_) {}
+applyTheme();
+go(location.hash.slice(1) || "now", { replace: true });
+setInterval(renderAsOf, 60000);
+pullGist();
+setInterval(pullGist, 30000); // 30 s since issue #572: with the 60 s job timer a change shows within 2 minutes
+if (window.claude && typeof window.claude.use === "function") connect();
+else { dbMode = "off"; mineMode = "local"; loadLocalMine(); applyFeeds(false); }
+
+/* GitHub Pages copy (issue #250): the feed address is encrypted; the passphrase opens it once and the
+   derived key stays in this browser (localStorage). WebCrypto only: PBKDF2-SHA256 600k, AES-GCM. */
+(function () {
+  const KEYSLOT = "ics-pages-key";
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const raw = b64(PAGES_BLOB);
+  const open = async (key) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12) }, key, raw.slice(12)));
+  const aes = (bytes) => crypto.subtle.importKey("raw", bytes, "AES-GCM", true, ["decrypt"]);
+  const start = (url) => { FEED_URL = url; const g = document.getElementById("pin-gate"); if (g) g.remove(); pullGist(); };
+  async function fromStored() {
+    try {
+      const k = localStorage.getItem(KEYSLOT);
+      if (!k) return false;
+      start(await open(await aes(b64(k))));
+      return true;
+    } catch (_) { try { localStorage.removeItem(KEYSLOT); } catch (__) {} return false; }
+  }
+  function ask() {
+    const g = document.createElement("div");
+    g.id = "pin-gate";
+    g.innerHTML = '<form><h2>Iron Clinic Studio</h2><input id="pin-in" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Passphrase" placeholder="Passphrase"><button type="submit">Open</button><p id="pin-msg" role="alert"></p></form>';
+    document.body.appendChild(g);
+    const msg = g.querySelector("#pin-msg");
+    g.querySelector("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pin = g.querySelector("#pin-in").value.trim().toLowerCase();
+      msg.textContent = "";
+      try {
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+        const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: b64(PAGES_SALT), iterations: PAGES_ITERATIONS }, base, 256);
+        const url = await open(await aes(new Uint8Array(bits)));
+        try { localStorage.setItem(KEYSLOT, btoa(String.fromCharCode(...new Uint8Array(bits)))); } catch (_) {}
+        start(url);
+      } catch (_) { msg.textContent = "Wrong passphrase."; }
+    });
+    g.querySelector("#pin-in").focus();
+  }
+  fromStored().then((ok) => { if (!ok) ask(); });
+})();
+</script>
